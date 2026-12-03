@@ -479,6 +479,15 @@ wheels = [
 ]
 
 [[package]]
+name = "bidict"
+version = "0.24.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/f2/8d2dd8276ca05e1f5157b6a0d34efb2f585f47a0fbed61e8aad04b221f0b/bidict-0.24.1.tar.gz", hash = "sha256:4dca6c17f0b01700e9f24359daa5ebabf7be022d99f4cb2a257b6af2a5076c88", size = 30818, upload-time = "2026-08-25T23:45:52.214Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/97/53/2a3c7d562271ec6b6e38e7216b3104899f8aa4180c0713cb8aaf69e29cd5/bidict-0.24.1-py3-none-any.whl", hash = "sha256:fd3eaa737917d8a14f4baa391670c433c4e3f6f5fd2cd99d4bf436437f432364", size = 36175, upload-time = "2026-08-25T23:45:51.096Z" },
+]
+
+[[package]]
 name = "bleak"
 version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1266,6 +1275,7 @@ dev = [
     { name = "mypy" },
     { name = "pre-commit-hooks" },
     { name = "prek" },
+    { name = "pyhems" },
     { name = "pytest-cov" },
     { name = "pytest-homeassistant" },
     { name = "pyyaml" },
@@ -1278,6 +1288,7 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "pre-commit-hooks", marker = "extra == 'dev'" },
     { name = "prek", marker = "extra == 'dev'" },
+    { name = "pyhems", marker = "extra == 'dev'", specifier = "==0.10.0" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-homeassistant", marker = "extra == 'dev'", specifier = ">=2026.11.2" },
     { name = "pyyaml", marker = "extra == 'dev'" },
@@ -2196,6 +2207,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+]
+
+[[package]]
+name = "pyhems"
+version = "0.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bidict" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/10/ac/c64412f833f968d851ada54571aa2dee54ac52702fdc0f00b5b6b748b770/pyhems-0.10.0.tar.gz", hash = "sha256:2f6f7ca0555a54bb7cd04523cc7c647a91f7089c9987d1b9c01ff7cfe7f84791", size = 187386, upload-time = "2026-12-03T12:17:21.501Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e5/47/c35d213328bb435e5ad8442d7a82d80281a23037b6d7bcaebf6e4867eb8d/pyhems-0.10.0-py3-none-any.whl", hash = "sha256:51b36c59869ec92849bb7e7e22a6aa61a45ad999f236c05ff5705d6c89904bdd", size = 134720, upload-time = "2026-12-03T12:17:20.354Z" },
 ]
 
 [[package]]
