@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, override
 
-from pyhems import DeviceClass, NodeState
+from pyhems import REGISTRY, DeviceClass, NodeState
 
 from homeassistant.components.cover import (
     ATTR_POSITION,
@@ -15,14 +15,17 @@ from homeassistant.components.cover import (
 )
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import (
     DEDICATED_PLATFORM_REQUIRED_EPCS,
+    DOMAIN,
     EPC_COVER_ANGLE,
     EPC_COVER_OPEN_CLOSE,
     EPC_COVER_OPEN_CLOSED_STATUS,
     EPC_COVER_POSITION,
+    EPC_COVER_SELECTIVE_OPENING,
 )
 from .coordinator import EchonetLiteCoordinator
 from .entity import EchonetLiteEntity, setup_dedicated_platform
@@ -38,7 +41,8 @@ class EchonetLiteCoverEntityDescription(CoverEntityDescription):
 
     open_close_prop: EnumProp
     position_prop: NumericProp
-    angle_prop: NumericProp
+    angle_prop: NumericProp | None
+    selective_opening_prop: EnumProp
     status_prop: EnumProp
 
 
@@ -52,7 +56,17 @@ def _create_cover_description(
         device_class=device_class,
         open_close_prop=EnumProp.from_registry(class_code, EPC_COVER_OPEN_CLOSE),
         position_prop=NumericProp.from_registry(class_code, EPC_COVER_POSITION),
-        angle_prop=NumericProp.from_registry(class_code, EPC_COVER_ANGLE),
+        angle_prop=(
+            NumericProp.from_registry(class_code, EPC_COVER_ANGLE)
+            if any(
+                entity.epc == EPC_COVER_ANGLE
+                for entity in REGISTRY.entities[class_code]
+            )
+            else None
+        ),
+        selective_opening_prop=EnumProp.from_registry(
+            class_code, EPC_COVER_SELECTIVE_OPENING
+        ),
         status_prop=EnumProp.from_registry(class_code, EPC_COVER_OPEN_CLOSED_STATUS),
     )
 
@@ -63,6 +77,18 @@ _DESCRIPTIONS: dict[int, EchonetLiteCoverEntityDescription] = {
     ),
     DeviceClass.ELECTRIC_RAIN_DOOR: _create_cover_description(
         DeviceClass.ELECTRIC_RAIN_DOOR, CoverDeviceClass.SHUTTER
+    ),
+    DeviceClass.ELECTRIC_SHUTTER: _create_cover_description(
+        DeviceClass.ELECTRIC_SHUTTER, CoverDeviceClass.SHUTTER
+    ),
+    DeviceClass.ELECTRIC_GATE: _create_cover_description(
+        DeviceClass.ELECTRIC_GATE, CoverDeviceClass.GATE
+    ),
+    DeviceClass.ELECTRIC_WINDOW: _create_cover_description(
+        DeviceClass.ELECTRIC_WINDOW, CoverDeviceClass.WINDOW
+    ),
+    DeviceClass.ELECTRIC_ENTRANCE_DOOR: _create_cover_description(
+        DeviceClass.ELECTRIC_ENTRANCE_DOOR, CoverDeviceClass.DOOR
     ),
 }
 
@@ -96,6 +122,8 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
     """Representation of an ECHONET Lite electric blind/shutter cover."""
 
     _attr_name = None
+    _attr_open_tilt_position = 50
+    _attr_closed_tilt_positions = [0, 100]
     entity_description: EchonetLiteCoverEntityDescription
 
     def __init__(
@@ -122,9 +150,13 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
                 | CoverEntityFeature.CLOSE
                 | CoverEntityFeature.STOP
             )
-        if EPC_COVER_POSITION in node.set_epcs:
+        if {
+            EPC_COVER_OPEN_CLOSE,
+            EPC_COVER_POSITION,
+            EPC_COVER_SELECTIVE_OPENING,
+        } <= node.set_epcs:
             features |= CoverEntityFeature.SET_POSITION
-        if EPC_COVER_ANGLE in node.set_epcs:
+        if description.angle_prop is not None and EPC_COVER_ANGLE in node.set_epcs:
             features |= (
                 CoverEntityFeature.OPEN_TILT
                 | CoverEntityFeature.CLOSE_TILT
@@ -135,18 +167,32 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
     @property
     @override
     def current_cover_position(self) -> int | None:
-        """Return the current degree-of-opening (0 = closed, 100 = open).
-
-        ECHONET Lite reports the value as a percentage in EPC 0xE1, which
-        matches Home Assistant's convention directly.
-        """
-        return self.entity_description.position_prop.get(self._node)  # type: ignore[return-value]
+        """Return the degree of opening, which may be a target while moving."""
+        status = self.entity_description.status_prop.get(self._node)
+        if status == "fully_closed":
+            return 0
+        if status == "fully_open":
+            return 100
+        position = self.entity_description.position_prop.get(self._node)
+        if position is None:
+            return None
+        if position == 0:
+            return (
+                1
+                if status
+                in {"opening", "closing", "stopped_halfway", "intermediate_stop"}
+                else None
+            )
+        return int(position)
 
     @property
     @override
     def current_cover_tilt_position(self) -> int | None:
         """Return the current tilt position (0-100) from EPC 0xE2 (0-180 deg)."""
-        deg = self.entity_description.angle_prop.get(self._node)
+        prop = self.entity_description.angle_prop
+        if prop is None:
+            return None
+        deg = prop.get(self._node)
         return None if deg is None else _tilt_deg_to_ha(int(deg))
 
     @property
@@ -154,17 +200,12 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
     def is_closed(self) -> bool | None:
         """Return True if the cover is fully closed.
 
-        Prefers the explicit open/closed status (EPC 0xEA). If the device
-        doesn't report it, fall back to the position percentage so
-        positionable covers still report ``closed`` accurately.
+        E1=0 is not fully closed, so only explicit status can establish closure.
         """
         if (status := self.entity_description.status_prop.get(self._node)) is not None:
             return status == "fully_closed"
-        # Fallback: use position percentage when 0xEA isn't supported.
         position = self.current_cover_position
-        if position is None:
-            return None
-        return position == 0
+        return False if position is not None and position > 0 else None
 
     @property
     @override
@@ -197,22 +238,49 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
 
     @override
     async def async_set_cover_position(self, **kwargs: Any) -> None:
-        """Set the degree-of-opening as a 0-100 percentage (EPC 0xE1)."""
+        """Close fully or send the target and selective opening together."""
         position = max(0, min(100, int(kwargs[ATTR_POSITION])))
-        await self._send_prop(self.entity_description.position_prop, float(position))
+        if position == 0:
+            await self.async_close_cover()
+            return
+        try:
+            properties = [
+                self.entity_description.position_prop.make_property(float(position)),
+                self.entity_description.selective_opening_prop.make_property(
+                    "degree_of_opening"
+                ),
+            ]
+        except ValueError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_property_value",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        await self._send_properties(properties)
+
+    def _angle_prop(self) -> NumericProp:
+        """Return the tilt property for a class that supports it."""
+        prop = self.entity_description.angle_prop
+        if prop is None:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="epc_not_writable",
+                translation_placeholders={"epc_list": f"0x{EPC_COVER_ANGLE:02X}"},
+            )
+        return prop
 
     @override
     async def async_open_cover_tilt(self, **kwargs: Any) -> None:
-        """Open the slats fully (HA tilt 100 -> 180 deg)."""
-        await self._send_prop(self.entity_description.angle_prop, 180.0)
+        """Open the slats to 90 degrees."""
+        await self._send_prop(self._angle_prop(), 90.0)
 
     @override
     async def async_close_cover_tilt(self, **kwargs: Any) -> None:
         """Close the slats fully (HA tilt 0 -> 0 deg)."""
-        await self._send_prop(self.entity_description.angle_prop, 0.0)
+        await self._send_prop(self._angle_prop(), 0.0)
 
     @override
     async def async_set_cover_tilt_position(self, **kwargs: Any) -> None:
         """Set the slat angle (EPC 0xE2 0-180 deg) from HA tilt 0-100."""
         deg = _tilt_ha_to_deg(int(kwargs[ATTR_TILT_POSITION]))
-        await self._send_prop(self.entity_description.angle_prop, float(deg))
+        await self._send_prop(self._angle_prop(), float(deg))
