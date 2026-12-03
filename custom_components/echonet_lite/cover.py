@@ -238,15 +238,25 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
 
     @override
     async def async_set_cover_position(self, **kwargs: Any) -> None:
-        """Close fully or set the target and start selective opening."""
+        """Close fully or send the target and selective opening together."""
         position = max(0, min(100, int(kwargs[ATTR_POSITION])))
         if position == 0:
             await self.async_close_cover()
             return
-        await self._send_prop(self.entity_description.position_prop, float(position))
-        await self._send_prop(
-            self.entity_description.selective_opening_prop, "degree_of_opening"
-        )
+        try:
+            properties = [
+                self.entity_description.position_prop.make_property(float(position)),
+                self.entity_description.selective_opening_prop.make_property(
+                    "degree_of_opening"
+                ),
+            ]
+        except ValueError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_property_value",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        await self._send_properties(properties)
 
     def _angle_prop(self) -> NumericProp:
         """Return the tilt property for a class that supports it."""
@@ -268,14 +278,6 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
     async def async_close_cover_tilt(self, **kwargs: Any) -> None:
         """Close the slats fully (HA tilt 0 -> 0 deg)."""
         await self._send_prop(self._angle_prop(), 0.0)
-
-    @override
-    async def async_toggle_tilt(self, **kwargs: Any) -> None:
-        """Treat both slat endpoints as closed on older Home Assistant versions."""
-        if self.current_cover_tilt_position in (0, 100):
-            await self.async_open_cover_tilt(**kwargs)
-        else:
-            await self.async_close_cover_tilt(**kwargs)
 
     @override
     async def async_set_cover_tilt_position(self, **kwargs: Any) -> None:

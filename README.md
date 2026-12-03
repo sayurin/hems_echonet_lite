@@ -89,7 +89,7 @@ Aggregates operation status (EPC 0x80), operation mode (EPC 0xB0), and target te
 ### Cover (0x0260, 0x0261, 0x0263–0x0266)
 
 - **Commands**: Open, Close and Stop when EPC 0xE0 is writable.
-- **Position control**: Requires writable EPCs 0xE0, 0xE1 and 0xE9. Position 0 closes fully; positions 1–100 set the target and start selective opening. A failed write is reported without undoing an earlier successful write.
+- **Position control**: Requires writable EPCs 0xE0, 0xE1 and 0xE9. Position 0 closes fully; positions 1–100 send the target and selective opening together. ECHONET Lite does not guarantee their processing order, so a device may act on the previous target. A partial failure is reported without undoing successful writes.
 - **Position and state**: EPC 0xEA takes precedence for fully open and closed. EPC 0xE1 otherwise supplies the position and may be the target while moving. E1=0 means the nearest position to fully closed: it is displayed as 1% when known not to be fully closed, and otherwise unknown.
 - **Tilt** (EPC 0xE2): 0–100% maps to 0–180°; both endpoints are closed and 90° is open.
 
@@ -214,7 +214,7 @@ The integration uses both polling and event-driven updates:
 
 ## Prerequisites
 
-- Home Assistant 2026.3 or later
+- Home Assistant 2026.12.0 or later
 - ECHONET Lite compatible devices on the same local network as Home Assistant
 - UDP multicast traffic allowed on your network (address 224.0.23.0, port 3610)
 - If Home Assistant is running on a multi-homed machine, configure a route for multicast traffic to 224.0.23.0 (for example, `ip route replace 224.0.23.0/32 dev eth0`)

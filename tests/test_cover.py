@@ -1,6 +1,6 @@
 """Offline tests for the HACS cover platform."""
 
-from unittest.mock import AsyncMock, Mock, call
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from homeassistant.components.cover import (
@@ -8,7 +8,8 @@ from homeassistant.components.cover import (
     CoverDeviceClass,
     CoverEntityFeature,
 )
-from pyhems import EOJ, DeviceClass, NodeState
+from homeassistant.exceptions import HomeAssistantError
+from pyhems import EOJ, ESV, DeviceClass, NodeState, SetRequestResult
 
 from custom_components.echonet_lite.cover import _DESCRIPTIONS, EchonetLiteCover
 
@@ -86,25 +87,52 @@ def test_cover_position(
 
 
 async def test_position_commands(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Nonzero position starts selective opening; zero requests full closure."""
+    """Nonzero position sends both EPCs together; zero requests full closure."""
     cover = make_cover(DeviceClass.ELECTRIC_GATE)
     send = AsyncMock()
-    monkeypatch.setattr(cover, "_send_prop", send)
+    monkeypatch.setattr(cover, "_send_properties", send)
     await cover.async_set_cover_position(**{ATTR_POSITION: 35})
-    assert send.await_args_list == [
-        call(cover.entity_description.position_prop, 35.0),
-        call(cover.entity_description.selective_opening_prop, "degree_of_opening"),
+    send.assert_awaited_once()
+    props = send.await_args.args[0]
+    assert [(prop.epc, prop.edt) for prop in props] == [
+        (0xE1, b"\x23"),
+        (0xE9, b"\x41"),
     ]
     send.reset_mock()
+    send_prop = AsyncMock()
+    monkeypatch.setattr(cover, "_send_prop", send_prop)
     await cover.async_set_cover_position(**{ATTR_POSITION: 0})
-    send.assert_awaited_once_with(cover.entity_description.open_close_prop, "close")
+    send.assert_not_awaited()
+    send_prop.assert_awaited_once_with(
+        cover.entity_description.open_close_prop, "close"
+    )
+
+
+@pytest.mark.parametrize("rejected_epc", [0xE1, 0xE9])
+async def test_position_reports_partial_rejection(rejected_epc: int) -> None:
+    """Report a rejection of either property in the combined request."""
+    cover = make_cover(
+        DeviceClass.ELECTRIC_GATE, set_epcs=frozenset({0xE0, 0xE1, 0xE9})
+    )
+    send = cover.coordinator.device_manager.set_properties = AsyncMock(
+        return_value=SetRequestResult(
+            sent=True,
+            response_esv=ESV.SETC_SNA,
+            accepted_epcs=frozenset({0xE1, 0xE9} - {rejected_epc}),
+            rejected_epcs=frozenset({rejected_epc}),
+            unanswered_epcs=frozenset(),
+        )
+    )
+    with pytest.raises(HomeAssistantError):
+        await cover.async_set_cover_position(**{ATTR_POSITION: 35})
+    send.assert_awaited_once()
 
 
 @pytest.mark.parametrize(("angle", "target"), [(0, 90.0), (90, 0.0), (180, 90.0)])
 async def test_toggle_tilt(
     monkeypatch: pytest.MonkeyPatch, angle: int, target: float
 ) -> None:
-    """Both tilt endpoints open to 90 degrees, including on HA 2026.11."""
+    """HA's tilt toggle opens both endpoints and closes intermediate positions."""
     cover = make_cover(
         DeviceClass.ELECTRIC_BLIND_SHADE, properties={0xE2: bytes([angle])}
     )
