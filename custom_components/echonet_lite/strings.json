@@ -11,6 +11,7 @@
     "achlccharge": "AC_HLC_Charge",
     "air_circulation": "Air circulation",
     "automatic": "Automatic",
+    "automatic_operation_setting": "Automatic operation setting",
     "automatic_selection_mode": "Automatic selection mode",
     "bath_operation_status_monitor": "Bath Operation Status Monitor",
     "bath_water_volume_setting_4": "Bath water volume setting 4",
@@ -29,6 +30,7 @@
     "charging_electric_energy_setting": "Charging electric energy setting",
     "charging_method": "Charging method",
     "class_unit": "Class unit",
+    "closing_speed_setting": "Closing speed setting",
     "coefficient": "Coefficient",
     "color_lighting": "Color lighting",
     "cooling": "Cooling",
@@ -46,7 +48,6 @@
     "dceecharge": "DC_EE_Charge",
     "dcffcharge": "DC_FF_Charge",
     "defrosting": "Defrosting",
-    "degree_of_opening_setting_position_open": "Degree-of-opening setting position: Open",
     "dehumidification": "Dehumidification",
     "detected": "Detected",
     "detection_threshold_level": "Detection threshold level",
@@ -59,6 +60,7 @@
     "dry": "Dry",
     "effective_capacity_recalculation_processing": "Effective capacity recalculation processing",
     "electric_lock_setting": "Electric lock setting",
+    "fault_code": "Fault code",
     "fixed_date": "Fixed date",
     "fluorescent_light": "Fluorescent light",
     "group_information": "Group information",
@@ -78,7 +80,6 @@
     "level_7": "Level 7",
     "level_8": "Level 8",
     "light_level_setting": "Light level setting",
-    "local_setting_position": "Local setting position",
     "lock": "Lock",
     "measured_cumulative_amount_of_charging_electric_energy": "Measured cumulative amount of charging electric energy",
     "measured_cumulative_amount_of_electric_energy_normal_direction": "Measured cumulative amount of electric energy (normal direction)",
@@ -126,10 +127,12 @@
     "on_permitted": "ON (permitted)",
     "on_timer_reservation_setting": "ON timer reservation setting",
     "on_timer_setting": "ON timer setting",
+    "one_time_closing_speed_setting": "One-time closing speed setting",
+    "one_time_opening_speed_setting": "One-time opening speed setting",
+    "opening_speed_setting": "Opening speed setting",
+    "openingclosing_speed_setting": "Opening/closing speed setting",
     "operation_mode_setting": "Operation mode setting",
     "operation_time": "Operation time",
-    "operation_time_setting_value_close": "Operation time setting value: Close",
-    "operation_time_setting_value_open": "Operation time setting value: Open",
     "other": "Other",
     "others": "Others",
     "permitted": "Permitted",
@@ -158,6 +161,7 @@
     "set": "Set",
     "set_temperature_value": "Set temperature value",
     "silent": "Silent",
+    "slit_degree_of_opening": "Slit degree-of-opening",
     "smoke_cigarette_detection_status": "Smoke (cigarette) detection status",
     "smoke_cigarette_detection_status_found": "Smoke (cigarette) detection status found.",
     "smoke_cigarette_detection_status_not_found": "Smoke (cigarette) detection status not found.",
@@ -289,8 +293,20 @@
     "class_0260": {
       "name": "Electrically operated blind/shade"
     },
+    "class_0261": {
+      "name": "Electric shutter"
+    },
     "class_0263": {
       "name": "Electrically operated rain sliding door/shutter"
+    },
+    "class_0264": {
+      "name": "Electric gate"
+    },
+    "class_0265": {
+      "name": "Electric window"
+    },
+    "class_0266": {
+      "name": "Electric entrance door and sliding door"
     },
     "class_026b": {
       "name": "Electric water heater"
@@ -541,11 +557,53 @@
           "on": "[%key:component::echonet_lite::common::on_permitted%]"
         }
       },
+      "class_0261_epc_e8": {
+        "name": "[%key:component::echonet_lite::common::remote_operation_setting_status%]",
+        "state": {
+          "off": "[%key:component::echonet_lite::common::prohibited%]",
+          "on": "[%key:component::echonet_lite::common::permitted%]"
+        }
+      },
       "class_0263_epc_e8": {
         "name": "[%key:component::echonet_lite::common::remote_operation_setting_status%]",
         "state": {
           "off": "[%key:component::echonet_lite::common::off_prohibited%]",
           "on": "[%key:component::echonet_lite::common::on_permitted%]"
+        }
+      },
+      "class_0264_epc_e8": {
+        "name": "[%key:component::echonet_lite::common::remote_operation_setting_status%]",
+        "state": {
+          "off": "[%key:component::echonet_lite::common::prohibited%]",
+          "on": "[%key:component::echonet_lite::common::permitted%]"
+        }
+      },
+      "class_0265_epc_c0": {
+        "name": "Registered temperature detection status",
+        "state": {
+          "off": "[%key:component::echonet_lite::common::not_detected%]",
+          "on": "[%key:component::echonet_lite::common::detected%]"
+        }
+      },
+      "class_0265_epc_c1": {
+        "name": "Rain detection status",
+        "state": {
+          "off": "[%key:component::echonet_lite::common::not_detected%]",
+          "on": "[%key:component::echonet_lite::common::detected%]"
+        }
+      },
+      "class_0265_epc_e8": {
+        "name": "[%key:component::echonet_lite::common::remote_operation_setting_status%]",
+        "state": {
+          "off": "[%key:component::echonet_lite::common::prohibited%]",
+          "on": "[%key:component::echonet_lite::common::permitted%]"
+        }
+      },
+      "class_0266_epc_e8": {
+        "name": "[%key:component::echonet_lite::common::remote_operation_setting_status%]",
+        "state": {
+          "off": "[%key:component::echonet_lite::common::prohibited%]",
+          "on": "[%key:component::echonet_lite::common::permitted%]"
         }
       },
       "class_026b_epc_b2": {
@@ -981,7 +1039,19 @@
       "class_0260_epc_d2": {
         "name": "[%key:component::echonet_lite::common::operation_time%]"
       },
+      "class_0261_epc_d2": {
+        "name": "[%key:component::echonet_lite::common::operation_time%]"
+      },
       "class_0263_epc_d2": {
+        "name": "[%key:component::echonet_lite::common::operation_time%]"
+      },
+      "class_0264_epc_d2": {
+        "name": "[%key:component::echonet_lite::common::operation_time%]"
+      },
+      "class_0265_epc_d2": {
+        "name": "[%key:component::echonet_lite::common::operation_time%]"
+      },
+      "class_0266_epc_d2": {
         "name": "[%key:component::echonet_lite::common::operation_time%]"
       },
       "class_026b_epc_b4": {
@@ -1599,15 +1669,6 @@
           "medium": "[%key:common::state::medium%]"
         }
       },
-      "class_0260_epc_e9": {
-        "name": "Selective opening (extension) operation setting",
-        "state": {
-          "degree_of_opening": "[%key:component::echonet_lite::common::degree_of_opening_setting_position_open%]",
-          "local_setting": "[%key:component::echonet_lite::common::local_setting_position%]",
-          "operation_time_of_closing": "[%key:component::echonet_lite::common::operation_time_setting_value_close%]",
-          "operation_time_of_opening": "[%key:component::echonet_lite::common::operation_time_setting_value_open%]"
-        }
-      },
       "class_0260_epc_ee": {
         "name": "One-time opening (extension) speed setting",
         "state": {
@@ -1626,8 +1687,63 @@
           "none": "[%key:component::echonet_lite::common::none%]"
         }
       },
+      "class_0261_epc_d0": {
+        "name": "[%key:component::echonet_lite::common::opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0261_epc_d1": {
+        "name": "[%key:component::echonet_lite::common::closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0261_epc_e3": {
+        "name": "[%key:component::echonet_lite::common::openingclosing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0261_epc_ed": {
+        "name": "[%key:component::echonet_lite::common::slit_degree_of_opening%]",
+        "state": {
+          "level_1": "[%key:component::echonet_lite::common::level_1%]",
+          "level_2": "[%key:component::echonet_lite::common::level_2%]",
+          "level_3": "[%key:component::echonet_lite::common::level_3%]",
+          "level_4": "[%key:component::echonet_lite::common::level_4%]",
+          "level_5": "[%key:component::echonet_lite::common::level_5%]",
+          "level_6": "[%key:component::echonet_lite::common::level_6%]",
+          "level_7": "[%key:component::echonet_lite::common::level_7%]",
+          "level_8": "[%key:component::echonet_lite::common::level_8%]"
+        }
+      },
+      "class_0261_epc_ee": {
+        "name": "[%key:component::echonet_lite::common::one_time_opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0261_epc_ef": {
+        "name": "[%key:component::echonet_lite::common::one_time_closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
       "class_0263_epc_d0": {
-        "name": "Opening speed setting",
+        "name": "[%key:component::echonet_lite::common::opening_speed_setting%]",
         "state": {
           "high": "[%key:common::state::high%]",
           "low": "[%key:common::state::low%]",
@@ -1635,7 +1751,7 @@
         }
       },
       "class_0263_epc_d1": {
-        "name": "Closing speed setting",
+        "name": "[%key:component::echonet_lite::common::closing_speed_setting%]",
         "state": {
           "high": "[%key:common::state::high%]",
           "low": "[%key:common::state::low%]",
@@ -1643,25 +1759,15 @@
         }
       },
       "class_0263_epc_e3": {
-        "name": "Opening/closing speed setting",
+        "name": "[%key:component::echonet_lite::common::openingclosing_speed_setting%]",
         "state": {
           "high": "[%key:common::state::high%]",
           "low": "[%key:common::state::low%]",
           "medium": "[%key:common::state::medium%]"
         }
       },
-      "class_0263_epc_e9": {
-        "name": "Selective degree-of-opening setting",
-        "state": {
-          "degree_of_opening": "[%key:component::echonet_lite::common::degree_of_opening_setting_position_open%]",
-          "local_setting": "[%key:component::echonet_lite::common::local_setting_position%]",
-          "operation_time_of_closing": "[%key:component::echonet_lite::common::operation_time_setting_value_close%]",
-          "operation_time_of_opening": "[%key:component::echonet_lite::common::operation_time_setting_value_open%]",
-          "slit_degree_of_opening": "Slit degree-of-opening setting"
-        }
-      },
       "class_0263_epc_ed": {
-        "name": "Slit degree-of-opening",
+        "name": "[%key:component::echonet_lite::common::slit_degree_of_opening%]",
         "state": {
           "level_1": "[%key:component::echonet_lite::common::level_1%]",
           "level_2": "[%key:component::echonet_lite::common::level_2%]",
@@ -1674,7 +1780,7 @@
         }
       },
       "class_0263_epc_ee": {
-        "name": "One-time opening speed setting",
+        "name": "[%key:component::echonet_lite::common::one_time_opening_speed_setting%]",
         "state": {
           "high": "[%key:common::state::high%]",
           "low": "[%key:common::state::low%]",
@@ -1683,7 +1789,133 @@
         }
       },
       "class_0263_epc_ef": {
-        "name": "One-time closing speed setting",
+        "name": "[%key:component::echonet_lite::common::one_time_closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0264_epc_d0": {
+        "name": "[%key:component::echonet_lite::common::opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0264_epc_d1": {
+        "name": "[%key:component::echonet_lite::common::closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0264_epc_e3": {
+        "name": "[%key:component::echonet_lite::common::openingclosing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0264_epc_ee": {
+        "name": "[%key:component::echonet_lite::common::one_time_opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0264_epc_ef": {
+        "name": "[%key:component::echonet_lite::common::one_time_closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0265_epc_d0": {
+        "name": "[%key:component::echonet_lite::common::opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0265_epc_d1": {
+        "name": "[%key:component::echonet_lite::common::closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0265_epc_e3": {
+        "name": "[%key:component::echonet_lite::common::openingclosing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0265_epc_ee": {
+        "name": "[%key:component::echonet_lite::common::one_time_opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0265_epc_ef": {
+        "name": "[%key:component::echonet_lite::common::one_time_closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0266_epc_d0": {
+        "name": "[%key:component::echonet_lite::common::opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0266_epc_d1": {
+        "name": "[%key:component::echonet_lite::common::closing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0266_epc_e3": {
+        "name": "[%key:component::echonet_lite::common::openingclosing_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]"
+        }
+      },
+      "class_0266_epc_ee": {
+        "name": "[%key:component::echonet_lite::common::one_time_opening_speed_setting%]",
+        "state": {
+          "high": "[%key:common::state::high%]",
+          "low": "[%key:common::state::low%]",
+          "medium": "[%key:common::state::medium%]",
+          "none": "[%key:component::echonet_lite::common::none%]"
+        }
+      },
+      "class_0266_epc_ef": {
+        "name": "[%key:component::echonet_lite::common::one_time_closing_speed_setting%]",
         "state": {
           "high": "[%key:common::state::high%]",
           "low": "[%key:common::state::low%]",
@@ -2609,6 +2841,18 @@
       },
       "class_0157_epc_df": {
         "name": "Minimum power consumption for restricted outdoor unit"
+      },
+      "class_0261_epc_89": {
+        "name": "[%key:component::echonet_lite::common::fault_code%]"
+      },
+      "class_0264_epc_89": {
+        "name": "[%key:component::echonet_lite::common::fault_code%]"
+      },
+      "class_0265_epc_89": {
+        "name": "[%key:component::echonet_lite::common::fault_code%]"
+      },
+      "class_0266_epc_89": {
+        "name": "[%key:component::echonet_lite::common::fault_code%]"
       },
       "class_026b_epc_c1": {
         "name": "[%key:component::echonet_lite::common::measured_temperature_of_water_in_water_heater%]"
@@ -3939,7 +4183,7 @@
         }
       },
       "class_0260_epc_d4": {
-        "name": "Automatic operation setting",
+        "name": "[%key:component::echonet_lite::common::automatic_operation_setting%]",
         "state": {
           "off": "[%key:common::state::off%]",
           "on": "[%key:common::state::on%]"
@@ -3950,6 +4194,20 @@
         "state": {
           "off": "[%key:component::echonet_lite::common::unlock%]",
           "on": "[%key:component::echonet_lite::common::lock%]"
+        }
+      },
+      "class_0261_epc_90": {
+        "name": "[%key:component::echonet_lite::common::timer_operation_setting%]",
+        "state": {
+          "off": "[%key:common::state::off%]",
+          "on": "[%key:common::state::on%]"
+        }
+      },
+      "class_0261_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
+        "state": {
+          "off": "[%key:common::state::unlocked%]",
+          "on": "[%key:common::state::locked%]"
         }
       },
       "class_0263_epc_90": {
@@ -3964,6 +4222,34 @@
         "state": {
           "off": "[%key:component::echonet_lite::common::unlock%]",
           "on": "[%key:component::echonet_lite::common::lock%]"
+        }
+      },
+      "class_0264_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
+        "state": {
+          "off": "[%key:common::state::unlocked%]",
+          "on": "[%key:common::state::locked%]"
+        }
+      },
+      "class_0265_epc_90": {
+        "name": "[%key:component::echonet_lite::common::timer_operation_setting%]",
+        "state": {
+          "off": "[%key:common::state::off%]",
+          "on": "[%key:common::state::on%]"
+        }
+      },
+      "class_0265_epc_d4": {
+        "name": "[%key:component::echonet_lite::common::automatic_operation_setting%]",
+        "state": {
+          "off": "[%key:common::state::off%]",
+          "on": "[%key:common::state::on%]"
+        }
+      },
+      "class_0265_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
+        "state": {
+          "off": "[%key:common::state::unlocked%]",
+          "on": "[%key:common::state::locked%]"
         }
       },
       "class_026b_epc_90": {

@@ -86,12 +86,12 @@ Aggregates operation status (EPC 0x80), operation mode (EPC 0xB0), and target te
 - **Jammed state**: indicated when alarm status (EPC 0xE5) reports an abnormality
 - **Lock / Unlock**: writes to main lock (EPC 0xE0) only
 
-### Cover (0x0260 Blind, 0x0263 Shutter)
+### Cover (0x0260, 0x0261, 0x0263–0x0266)
 
-- **Commands**: Open, Close, Stop (always available)
-- **Position control** (EPC 0xE1): available when the device supports set operations, 0–100%
-- **Tilt control** (EPC 0xE2): available when the device supports set operations, 0–100% mapped to 0–180°
-- **State** (EPC 0xEA): Open, Closed, Opening, Closing, Stopped; falls back to position percentage when not advertised
+- **Commands**: Open, Close and Stop when EPC 0xE0 is writable.
+- **Position control**: Requires writable EPCs 0xE0, 0xE1 and 0xE9. Position 0 closes fully; positions 1–100 set the target and start selective opening. A failed write is reported without undoing an earlier successful write.
+- **Position and state**: EPC 0xEA takes precedence for fully open and closed. EPC 0xE1 otherwise supplies the position and may be the target while moving. E1=0 means the nearest position to fully closed: it is displayed as 1% when known not to be fully closed, and otherwise unknown.
+- **Tilt** (EPC 0xE2): 0–100% maps to 0–180°; both endpoints are closed and 90° is open.
 
 ### Light (0x0290, 0x0291, 0x02A3, 0x02A4)
 
