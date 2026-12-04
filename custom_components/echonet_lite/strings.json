@@ -80,7 +80,6 @@
     "level_7": "Level 7",
     "level_8": "Level 8",
     "light_level_setting": "Light level setting",
-    "lock": "Lock",
     "measured_cumulative_amount_of_charging_electric_energy": "Measured cumulative amount of charging electric energy",
     "measured_cumulative_amount_of_electric_energy_normal_direction": "Measured cumulative amount of electric energy (normal direction)",
     "measured_cumulative_amount_of_electric_energy_reverse_direction": "Measured cumulative amount of electric energy (reverse direction)",
@@ -187,7 +186,6 @@
     "timer_operation_setting": "Timer operation setting",
     "undefined": "Undefined",
     "unknown": "Unknown",
-    "unlock": "Unlock",
     "unset": "Unset",
     "used_capacity_of_vehicle_mounted_battery_1": "Used capacity of vehicle mounted battery 1",
     "v2g": "V2G",
@@ -991,6 +989,29 @@
             }
           }
         }
+      }
+    },
+    "lock": {
+      "class_0260_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]"
+      },
+      "class_0261_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]"
+      },
+      "class_0263_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]"
+      },
+      "class_0264_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]"
+      },
+      "class_0265_epc_e5": {
+        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]"
+      },
+      "class_026f_epc_e1": {
+        "name": "Sub lock"
+      },
+      "main_lock": {
+        "name": "Main lock"
       }
     },
     "number": {
@@ -4189,13 +4210,6 @@
           "on": "[%key:common::state::on%]"
         }
       },
-      "class_0260_epc_e5": {
-        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
-        "state": {
-          "off": "[%key:component::echonet_lite::common::unlock%]",
-          "on": "[%key:component::echonet_lite::common::lock%]"
-        }
-      },
       "class_0261_epc_90": {
         "name": "[%key:component::echonet_lite::common::timer_operation_setting%]",
         "state": {
@@ -4203,32 +4217,11 @@
           "on": "[%key:common::state::on%]"
         }
       },
-      "class_0261_epc_e5": {
-        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
-        "state": {
-          "off": "[%key:common::state::unlocked%]",
-          "on": "[%key:common::state::locked%]"
-        }
-      },
       "class_0263_epc_90": {
         "name": "[%key:component::echonet_lite::common::timer_operation_setting%]",
         "state": {
           "off": "[%key:common::state::off%]",
           "on": "[%key:common::state::on%]"
-        }
-      },
-      "class_0263_epc_e5": {
-        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
-        "state": {
-          "off": "[%key:component::echonet_lite::common::unlock%]",
-          "on": "[%key:component::echonet_lite::common::lock%]"
-        }
-      },
-      "class_0264_epc_e5": {
-        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
-        "state": {
-          "off": "[%key:common::state::unlocked%]",
-          "on": "[%key:common::state::locked%]"
         }
       },
       "class_0265_epc_90": {
@@ -4243,13 +4236,6 @@
         "state": {
           "off": "[%key:common::state::off%]",
           "on": "[%key:common::state::on%]"
-        }
-      },
-      "class_0265_epc_e5": {
-        "name": "[%key:component::echonet_lite::common::electric_lock_setting%]",
-        "state": {
-          "off": "[%key:common::state::unlocked%]",
-          "on": "[%key:common::state::locked%]"
         }
       },
       "class_026b_epc_90": {

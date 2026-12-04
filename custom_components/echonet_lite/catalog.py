@@ -11,6 +11,7 @@ from typing import Final
 from pyhems import (
     REGISTRY,
     DefinitionsRegistry,
+    DeviceClass,
     EntityDefinition,
     PropertyRole,
     TemporalKind,
@@ -23,9 +24,20 @@ from .const import (
     COLLECTION_SENSOR_PROJECTIONS,
     DEDICATED_PLATFORM_EPCS,
     DEDICATED_PLATFORM_REQUIRED_EPCS,
+    EPC_COVER_LOCK,
     EPC_INSTALLATION_LOCATION,
+    EPC_LOCK_SETTING_2,
     EXCLUDED_EPCS_BY_CLASS,
 )
+
+_LOCK_EPCS: Final[dict[int, int]] = {
+    DeviceClass.ELECTRIC_BLIND_SHADE: EPC_COVER_LOCK,
+    DeviceClass.ELECTRIC_SHUTTER: EPC_COVER_LOCK,
+    DeviceClass.ELECTRIC_RAIN_DOOR: EPC_COVER_LOCK,
+    DeviceClass.ELECTRIC_GATE: EPC_COVER_LOCK,
+    DeviceClass.ELECTRIC_WINDOW: EPC_COVER_LOCK,
+    DeviceClass.ELECTRIC_LOCK: EPC_LOCK_SETTING_2,
+}
 
 
 def can_process_enum_values(entity: EntityDefinition) -> bool:
@@ -153,6 +165,13 @@ def _entity_platform(class_code: int, entity_def: EntityDefinition) -> Platform 
     # value is written at once.
     if entity_def.writable and entity_def.byte_offset > 0:
         return None
+    if _LOCK_EPCS.get(class_code) == entity_def.epc:
+        if not entity_def.is_binary or not entity_def.readable:
+            raise ValueError(
+                f"Lock EPC 0x{entity_def.epc:02X} on class 0x{class_code:04X} "
+                "must have a readable binary definition"
+            )
+        return Platform.LOCK
     return infer_platform(entity_def)
 
 

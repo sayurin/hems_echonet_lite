@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any, override
 
-from pyhems import DeviceClass, NodeState
+from pyhems import DeviceClass, EntityDefinition, NodeState
 
 from homeassistant.components.lock import LockEntity, LockEntityDescription
 from homeassistant.const import Platform
@@ -14,10 +14,16 @@ from .const import (
     DEDICATED_PLATFORM_REQUIRED_EPCS,
     EPC_LOCK_ALARM_STATUS,
     EPC_LOCK_SETTING_1,
-    EPC_LOCK_SETTING_2,
 )
 from .coordinator import EchonetLiteCoordinator
-from .entity import EchonetLiteEntity, setup_dedicated_platform
+from .entity import (
+    EchonetLiteDescribedEntity,
+    EchonetLiteEntity,
+    EchonetLiteEntityDescription,
+    build_platform_descriptions,
+    setup_common_platform,
+    setup_dedicated_platform,
+)
 from .prop import BinaryProp, EnumProp
 from .runtime import EchonetLiteConfigEntry
 
@@ -29,24 +35,50 @@ class EchonetLiteLockEntityDescription(LockEntityDescription):
     """Description for an ECHONET Lite lock entity."""
 
     lock_prop: BinaryProp
-    sub_lock_prop: BinaryProp
     alarm_prop: EnumProp
+
+
+@dataclass(frozen=True, kw_only=True)
+class EchonetLitePropertyLockEntityDescription(
+    LockEntityDescription, EchonetLiteEntityDescription
+):
+    """Description of a single-EPC lock."""
+
+    prop: BinaryProp
+
+    @classmethod
+    @override
+    def build_from_entity_def(
+        cls, class_code: int, entity_def: EntityDefinition
+    ) -> EchonetLitePropertyLockEntityDescription:
+        """Build a lock description from its property definition."""
+        return cls(
+            key=f"{entity_def.epc:02x}",
+            prop=BinaryProp.from_entity_def(entity_def),
+            **cls._common_kwargs(entity_def),
+        )
+
+    @override
+    def should_create(self, node: NodeState) -> bool:
+        """Require a readable lock state."""
+        return self.epc in node.get_epcs and super().should_create(node)
 
 
 _DESCRIPTIONS: dict[int, EchonetLiteLockEntityDescription] = {
     DeviceClass.ELECTRIC_LOCK: EchonetLiteLockEntityDescription(
         key="lock",
+        translation_key="main_lock",
         lock_prop=BinaryProp.from_registry(
             DeviceClass.ELECTRIC_LOCK, EPC_LOCK_SETTING_1
-        ),
-        sub_lock_prop=BinaryProp.from_registry(
-            DeviceClass.ELECTRIC_LOCK, EPC_LOCK_SETTING_2
         ),
         alarm_prop=EnumProp.from_registry(
             DeviceClass.ELECTRIC_LOCK, EPC_LOCK_ALARM_STATUS
         ),
     )
 }
+_PROPERTY_DESCRIPTIONS = build_platform_descriptions(
+    Platform.LOCK, EchonetLitePropertyLockEntityDescription
+)
 
 
 async def async_setup_entry(
@@ -62,12 +94,18 @@ async def async_setup_entry(
         _DESCRIPTIONS,
         EchonetLiteLock,
     )
+    setup_common_platform(
+        entry,
+        async_add_entities,
+        Platform.LOCK.value,
+        _PROPERTY_DESCRIPTIONS,
+        EchonetLitePropertyLock,
+    )
 
 
 class EchonetLiteLock(EchonetLiteEntity, LockEntity):
     """Representation of an ECHONET Lite electric lock."""
 
-    _attr_name = None
     entity_description: EchonetLiteLockEntityDescription
 
     def __init__(
@@ -83,27 +121,13 @@ class EchonetLiteLock(EchonetLiteEntity, LockEntity):
         self._subscribed_epcs = DEDICATED_PLATFORM_REQUIRED_EPCS.get(
             node.eoj.class_code, frozenset()
         )
-        self._has_sub_lock = EPC_LOCK_SETTING_2 in node.get_epcs
         self._has_alarm = EPC_LOCK_ALARM_STATUS in node.get_epcs
 
     @property
     @override
     def is_locked(self) -> bool | None:
-        """Return True only when every advertised lock is in the locked state.
-
-        ECHONET Lite electric locks may expose a primary lock (EPC 0xE0,
-        required) and an optional sub-lock (EPC 0xE1). We treat the device
-        as "locked" only when every lock the device advertises reports
-        ``locked``; any partial state (e.g. main=locked, sub=unlocked) is
-        reported as ``unlocked`` so that automations and the UI surface a
-        not-fully-secured door.
-        """
-        if (main := self.entity_description.lock_prop.get(self._node)) is None:
-            return None
-        if not self._has_sub_lock:
-            return main
-        sub = self.entity_description.sub_lock_prop.get(self._node)
-        return None if sub is None else main and sub
+        """Return the primary lock state."""
+        return self.entity_description.lock_prop.get(self._node)
 
     @property
     @override
@@ -122,17 +146,32 @@ class EchonetLiteLock(EchonetLiteEntity, LockEntity):
 
     @override
     async def async_lock(self, **kwargs: Any) -> None:
-        """Lock the device by writing the primary lock EPC only.
-
-        We deliberately do not touch the sub-lock (EPC 0xE1) here because
-        it is optional and writing it on a device that only supports the
-        primary lock would trigger a SetC failure. Devices that expose a
-        sub-lock typically engage it themselves via Auto-Lock or via the
-        physical mechanism.
-        """
+        """Lock the primary lock."""
         await self._send_prop(self.entity_description.lock_prop, True)
 
     @override
     async def async_unlock(self, **kwargs: Any) -> None:
         """Unlock the device by writing the primary lock EPC only."""
         await self._send_prop(self.entity_description.lock_prop, False)
+
+
+class EchonetLitePropertyLock(
+    EchonetLiteDescribedEntity[EchonetLitePropertyLockEntityDescription], LockEntity
+):
+    """A lock controlled by one ECHONET Lite property."""
+
+    @property
+    @override
+    def is_locked(self) -> bool | None:
+        """Return the lock state."""
+        return self.description.prop.get(self._node)
+
+    @override
+    async def async_lock(self, **kwargs: Any) -> None:
+        """Lock the device."""
+        await self._send_prop(self.description.prop, True)
+
+    @override
+    async def async_unlock(self, **kwargs: Any) -> None:
+        """Unlock the device."""
+        await self._send_prop(self.description.prop, False)

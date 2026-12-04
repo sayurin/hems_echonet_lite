@@ -94,6 +94,14 @@
         }
       }
     },
+    "lock": {
+      "class_026f_epc_e1": {
+        "name": "副錠"
+      },
+      "main_lock": {
+        "name": "主錠"
+      }
+    },
     "select": {
       "installation_location_code": {
         "name": "設置場所"

@@ -34,6 +34,7 @@ from pyhems import (
     DefinitionsRegistry,
     EntityDefinition,
 )
+from homeassistant.const import Platform
 
 # Make the custom_components package importable when running this script from
 # the repo root (the script is intentionally placed outside the integration
@@ -45,7 +46,6 @@ if str(_REPO_ROOT) not in sys.path:
 from custom_components.echonet_lite.catalog import (  # noqa: E402
     build_catalog,
     can_process_enum_values,
-    infer_platform,
 )
 from custom_components.echonet_lite.const import (  # noqa: E402
     INSTALLATION_LOCATION_UNSET,
@@ -197,27 +197,27 @@ def _binary_state(entity: EntityDefinition) -> dict[str, str]:
 def _process_entity(
     entity_strings: dict[str, dict[str, dict[str, Any]]],
     entity: EntityDefinition,
+    platform: Platform,
 ) -> None:
     """Process a single entity definition for Japanese translation.
 
-    Uses infer_platform() to determine the target platform, then extracts
-    name_ja and enum name_ja values. No common::state matching or verb
-    conjugation mapping is applied for Japanese.
+    Uses the catalog's target platform, then extracts name_ja and enum
+    name_ja values. No common::state matching or verb conjugation mapping
+    is applied for Japanese.
 
     Args:
         entity_strings: Dictionary to add entity strings to.
         entity: EntityDefinition dataclass from pyhems.
+        platform: Platform selected by the catalog.
     """
     if not can_process_enum_values(entity):
         return
 
-    platform = infer_platform(entity)
-
     match platform:
         case "binary_sensor" | "switch":
             _add_entity_string(entity_strings, platform, entity, _binary_state(entity))
-        case "button":
-            _add_entity_string(entity_strings, "button", entity, None)
+        case "button" | "lock":
+            _add_entity_string(entity_strings, platform, entity, None)
         case "select":
             state = {
                 camel_to_snake(ev.key): _escape_html_brackets(ev.name_ja)
@@ -258,7 +258,7 @@ def generate_ja(registry: DefinitionsRegistry) -> dict[str, Any]:
     # Use the same entity selection as the platforms (catalog.py).
     for entries in build_catalog(registry).values():
         for entry in entries:
-            _process_entity(entity_strings, entry.entity_def)
+            _process_entity(entity_strings, entry.entity_def, entry.platform)
 
     # Load static file
     with STRINGS_STATIC_JA_FILE.open(encoding="utf-8") as f:

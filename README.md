@@ -80,11 +80,11 @@ Aggregates operation status (EPC 0x80), operation mode (EPC 0xB0), and target te
 - **Target temperature**: setpoint via EPC 0xB3 (range derived from the device's MRA definition, 1°C step)
 - **Current temperature**: measured water temperature (EPC 0xC1) — also exposed as a standalone sensor
 
-### Lock (0x026F)
+### Lock (0x0260, 0x0261, 0x0263–0x0265, 0x026F)
 
-- **Locked state**: requires both main lock (EPC 0xE0) and sub-lock (EPC 0xE1, if advertised) to be locked
-- **Jammed state**: indicated when alarm status (EPC 0xE5) reports an abnormality
-- **Lock / Unlock**: writes to main lock (EPC 0xE0) only
+- **Electric lock (0x026F)**: The main lock (EPC 0xE0) and readable sub-lock (EPC 0xE1) are separate entities. The main lock retains its unique ID but now reports only the main lock; automations that require both locks to be locked must check both entities. The main lock reports the device alarm (EPC 0xE5) as jammed.
+- **Cover locks**: The electric lock setting (EPC 0xE5) on blinds, shutters, gates and windows is exposed as a separate lock when readable.
+- **Access**: Single-property locks require GET support; SET-only properties are not exposed. GET-only locks display their state but reject writes. An accepted SET is cached and does not by itself confirm physical lock movement.
 
 ### Cover (0x0260, 0x0261, 0x0263–0x0266)
 

@@ -791,6 +791,29 @@
         }
       }
     },
+    "lock": {
+      "class_0260_epc_e5": {
+        "name": "電気錠設定"
+      },
+      "class_0261_epc_e5": {
+        "name": "電気錠設定"
+      },
+      "class_0263_epc_e5": {
+        "name": "電気錠設定"
+      },
+      "class_0264_epc_e5": {
+        "name": "電気錠設定"
+      },
+      "class_0265_epc_e5": {
+        "name": "電気錠設定"
+      },
+      "class_026f_epc_e1": {
+        "name": "副錠"
+      },
+      "main_lock": {
+        "name": "主錠"
+      }
+    },
     "number": {
       "class_0000_epc_87": {
         "name": "電流制限設定"
@@ -3987,13 +4010,6 @@
           "on": "ON"
         }
       },
-      "class_0260_epc_e5": {
-        "name": "電気錠設定",
-        "state": {
-          "off": "解錠",
-          "on": "施錠"
-        }
-      },
       "class_0261_epc_90": {
         "name": "タイマ動作設定",
         "state": {
@@ -4001,32 +4017,11 @@
           "on": "入"
         }
       },
-      "class_0261_epc_e5": {
-        "name": "電気錠設定",
-        "state": {
-          "off": "開錠",
-          "on": "施錠"
-        }
-      },
       "class_0263_epc_90": {
         "name": "タイマ動作設定",
         "state": {
           "off": "OFF",
           "on": "ON"
-        }
-      },
-      "class_0263_epc_e5": {
-        "name": "電気錠設定",
-        "state": {
-          "off": "解錠",
-          "on": "施錠"
-        }
-      },
-      "class_0264_epc_e5": {
-        "name": "電気錠設定",
-        "state": {
-          "off": "開錠",
-          "on": "施錠"
         }
       },
       "class_0265_epc_90": {
@@ -4041,13 +4036,6 @@
         "state": {
           "off": "切",
           "on": "入"
-        }
-      },
-      "class_0265_epc_e5": {
-        "name": "電気錠設定",
-        "state": {
-          "off": "開錠",
-          "on": "施錠"
         }
       },
       "class_026b_epc_90": {

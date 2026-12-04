@@ -89,6 +89,7 @@ EPC_COVER_OPEN_CLOSED_STATUS = 0xEA
 EPC_LOCK_SETTING_1 = 0xE0
 EPC_LOCK_SETTING_2 = 0xE1
 EPC_LOCK_ALARM_STATUS = 0xE5
+EPC_COVER_LOCK = 0xE5
 
 # Class-specific EPCs used by the power distribution board metering
 # (branch circuit) collection sensor projections. 0xD0-0xEF (legacy fixed
@@ -149,7 +150,6 @@ DEDICATED_PLATFORM_EPCS: dict[int, frozenset[int]] = {
     DeviceClass.ELECTRIC_LOCK: frozenset(
         {
             EPC_LOCK_SETTING_1,
-            EPC_LOCK_SETTING_2,
             EPC_LOCK_ALARM_STATUS,
         }
     ),
