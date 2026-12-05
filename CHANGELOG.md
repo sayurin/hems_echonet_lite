@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/sayurin/hems_echonet_lite/compare/v0.9.3...v0.10.0) (2026-12-05)
+
+
+### Features
+
+* **cover:** support additional electric cover classes ([#159](https://github.com/sayurin/hems_echonet_lite/issues/159)) ([893d424](https://github.com/sayurin/hems_echonet_lite/commit/893d424fbbf3e28802bcd229f9fcb22fc157c375))
+* **lock:** expose separate lock entities ([#160](https://github.com/sayurin/hems_echonet_lite/issues/160)) ([c25761d](https://github.com/sayurin/hems_echonet_lite/commit/c25761d1c6b332cf789a255e514b8c549be2d1a9))
+
+
+### Bug Fixes
+
+* **echonet_lite:** keep generated translation keys in sync ([#152](https://github.com/sayurin/hems_echonet_lite/issues/152)) ([29e206b](https://github.com/sayurin/hems_echonet_lite/commit/29e206bb9bf12eb0cb2a0fcec446e321341f4ddc))
+
 ## [0.9.3](https://github.com/sayurin/hems_echonet_lite/compare/v0.9.2...v0.9.3) (2026-11-21)
 
 
