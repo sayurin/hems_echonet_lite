@@ -13,7 +13,7 @@ This Home Assistant integration lets you control and monitor ECHONET Lite device
 
 ## Before Installing
 
-- Requires Home Assistant **2026.12.0 or later**.
+- Requires Home Assistant **2026.12.2 or later**.
 - Your device must support ECHONET Lite and be reachable from Home Assistant on your local network.
 - IPv4 UDP multicast traffic (`224.0.23.0:3610`) must be allowed on your network. Guest Wi-Fi, VLAN, or router settings that isolate devices may prevent discovery.
 - If Home Assistant runs in a container or virtual machine, its network must allow multicast traffic.
@@ -117,6 +117,12 @@ For help with device discovery or compatibility, see [GitHub Issues](https://git
 ## Removing the Integration
 
 In Home Assistant, go to **Settings → Devices & Services**, select **HEMS Echonet Lite**, and delete the integration. If you also want to remove it from HACS, delete the Home Assistant integration first.
+
+<!-- ha-marketplace:exclude-start -->
+## Development dependency security
+
+As a temporary workaround for the unpatched `orjson` vulnerabilities, the uv development environment excludes `orjson`. Home Assistant 2026.12.2 supplies the patched `meteorjson` fork and a compatibility shim for `orjson` imports. The excluded package remains a declared dependency of Home Assistant and some of its dependencies.
+<!-- ha-marketplace:exclude-end -->
 
 ## Related Links
 
