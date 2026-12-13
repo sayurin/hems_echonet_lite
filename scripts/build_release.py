@@ -32,11 +32,6 @@ def main() -> None:
     manifest = json.loads(manifest_data)
     if manifest["version"] != "0.0.0":
         raise ValueError("Committed manifest version must be 0.0.0")
-    if committed(revision, "version.txt").decode().strip() != version:
-        raise ValueError("Release version files disagree")
-    release_manifest = json.loads(committed(revision, ".release-please-manifest.json"))
-    if release_manifest["."] != version:
-        raise ValueError("Release version files disagree")
     manifest_data, replacements = re.subn(
         rb'(?m)^([ \t]*"version"[ \t]*:[ \t]*)"0\.0\.0"(?=[ \t]*,?[ \t]*\r?$)',
         lambda match: match.group(1) + json.dumps(version).encode(),

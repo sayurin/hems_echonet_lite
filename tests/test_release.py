@@ -28,8 +28,6 @@ def release_repo(tmp_path):
     (integration / "manifest.json").write_bytes(
         (ROOT / "custom_components/echonet_lite/manifest.json").read_bytes()
     )
-    (tmp_path / "version.txt").write_text("0.1.5\n")
-    (tmp_path / ".release-please-manifest.json").write_text(json.dumps({".": "0.1.5"}))
     (tmp_path / "hacs.json").write_text(
         json.dumps({"filename": "echonet_lite.zip", "zip_release": True})
     )
@@ -75,16 +73,15 @@ def test_archive_is_deterministic_and_contains_only_release_content(release_repo
     assert archive_path.read_bytes() == original
 
 
-def test_rejects_mismatched_tag_and_preserves_existing_archive(release_repo):
+def test_rejects_tag_revision_mismatch_and_preserves_existing_archive(release_repo):
     repo, git = release_repo
     commit_and_tag(git)
     assert build(repo, git).returncode == 0
     archive_path = repo / "dist" / "echonet_lite.zip"
     original = archive_path.read_bytes()
-    git("tag", "v0.1.6")
-    result = build(repo, git, tag="v0.1.6")
+    result = build(repo, git, sha="0" * 40)
     assert result.returncode != 0
-    assert "Release version files disagree" in result.stderr
+    assert "Release tag does not point to the release commit" in result.stderr
     assert archive_path.read_bytes() == original
 
 
@@ -110,11 +107,6 @@ def test_rejects_symlink_in_archive(release_repo):
             '{\n  "version": "0.0.0",\n  "version": "0.0.0"\n}\n',
             "Expected exactly one manifest version placeholder",
         ),
-        (
-            ".release-please-manifest.json",
-            '{".": "0.1.4"}',
-            "Release version files disagree",
-        ),
     ],
 )
 def test_rejects_inconsistent_release_metadata(release_repo, path, content, error):
@@ -135,15 +127,21 @@ def test_release_configuration_publishes_a_prerelease():
     assert WORKFLOW["jobs"]["release"]["if"] == "github.event_name == 'push'"
 
 
-def test_version_files_agree_and_support_prerelease_publication():
-    version = (ROOT / "version.txt").read_text().strip()
+def test_manifest_placeholder_and_release_manifest_support_prerelease_publication():
     manifest = json.loads(
         (ROOT / "custom_components/echonet_lite/manifest.json").read_text()
     )
     release_manifest = json.loads((ROOT / ".release-please-manifest.json").read_text())
     assert manifest["version"] == "0.0.0"
-    assert version == release_manifest["."]
-    assert version.startswith("0.")
+    assert release_manifest["."].startswith("0.")
+    version_check = next(
+        step
+        for step in WORKFLOW["jobs"]["release"]["steps"]
+        if step.get("name")
+        == "Require a version that Release Please can publish as a pre-release"
+    )
+    assert ".release-please-manifest.json" in version_check["run"]
+    assert "version.txt" not in version_check["run"]
 
 
 def test_release_and_recovery_only_attach_verified_archives():

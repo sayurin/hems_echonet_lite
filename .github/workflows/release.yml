@@ -31,7 +31,8 @@ jobs:
           persist-credentials: false
       - name: Require a version that Release Please can publish as a pre-release
         run: |
-          if ! grep -Eq '^0\.[0-9]+\.[0-9]+$' version.txt; then
+          version="$(jq -er '."."' .release-please-manifest.json)"
+          if [[ ! "$version" =~ ^0\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Release Please cannot create a pre-release for a final version at or above 1.0.0."
             exit 1
           fi
