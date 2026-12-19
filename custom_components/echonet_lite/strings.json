@@ -89,6 +89,8 @@
     "measured_instantaneous_currents_r_phase": "Measured instantaneous currents - R phase",
     "measured_instantaneous_currents_t_phase": "Measured instantaneous currents - T phase",
     "measured_instantaneous_electric_power": "Measured instantaneous electric power",
+    "measured_instantaneous_grid_electric_power": "Measured instantaneous grid electric power",
+    "measured_instantaneous_house_consumption": "Measured instantaneous house consumption",
     "measured_instantaneous_voltages_between_r_and_sn": "Measured instantaneous voltages - Between R and S(N)",
     "measured_instantaneous_voltages_between_sn_and_t": "Measured instantaneous voltages - Between S(N) and T",
     "measured_outdoor_air_temperature": "Measured outdoor air temperature",
@@ -3065,6 +3067,12 @@
       "class_0279_epc_f4_000005_06": {
         "name": "Input Power 4"
       },
+      "class_0279_epc_f5_00006c": {
+        "name": "[%key:component::echonet_lite::common::measured_instantaneous_grid_electric_power%]"
+      },
+      "class_0279_epc_f5_00006c_04": {
+        "name": "[%key:component::echonet_lite::common::measured_instantaneous_house_consumption%]"
+      },
       "class_027a_epc_e3": {
         "name": "Measured temperature of outward water (Exit water Temperature)"
       },
@@ -3442,6 +3450,12 @@
       "class_027e_epc_ef": {
         "name": "[%key:component::echonet_lite::common::rated_voltage_independent%]"
       },
+      "class_027e_epc_f5_00006c": {
+        "name": "[%key:component::echonet_lite::common::measured_instantaneous_grid_electric_power%]"
+      },
+      "class_027e_epc_f5_00006c_04": {
+        "name": "[%key:component::echonet_lite::common::measured_instantaneous_house_consumption%]"
+      },
       "class_0280_epc_e0": {
         "name": "Cumulative amounts of electric energy measurement value"
       },
@@ -3747,10 +3761,10 @@
         "name": "[%key:component::echonet_lite::common::measured_instantaneous_electric_power%]"
       },
       "class_02a5_epc_f5_00006c": {
-        "name": "Measured instantaneous grid electric power"
+        "name": "[%key:component::echonet_lite::common::measured_instantaneous_grid_electric_power%]"
       },
       "class_02a5_epc_f5_00006c_04": {
-        "name": "Measured instantaneous house consumption"
+        "name": "[%key:component::echonet_lite::common::measured_instantaneous_house_consumption%]"
       },
       "class_02a5_epc_f6_00006c": {
         "name": "[%key:component::echonet_lite::common::cumulative_electric_energy_bought%]"
