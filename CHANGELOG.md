@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/sayurin/hems_echonet_lite/compare/v0.10.0...v0.10.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** mitigate orjson vulnerabilities in development ([#165](https://github.com/sayurin/hems_echonet_lite/issues/165)) ([eddedc3](https://github.com/sayurin/hems_echonet_lite/commit/eddedc3e307c102fcc1ece3e734a5a2dfe1e2236))
+
 ## [0.10.0](https://github.com/sayurin/hems_echonet_lite/compare/v0.9.3...v0.10.0) (2026-12-05)
 
 
