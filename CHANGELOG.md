@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.2](https://github.com/sayurin/hems_echonet_lite/compare/v0.10.1...v0.10.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **echonet_lite:** update pyhems to 0.11.1 ([03080e0](https://github.com/sayurin/hems_echonet_lite/commit/03080e071dd78af91d51429f23394168a1d326fd))
+
 ## [0.10.1](https://github.com/sayurin/hems_echonet_lite/compare/v0.10.0...v0.10.1) (2026-12-19)
 
 
