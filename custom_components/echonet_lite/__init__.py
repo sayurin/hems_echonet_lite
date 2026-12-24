@@ -8,6 +8,7 @@ from pyhems import DeviceManager, HemsClient, PropertyPoller
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.typing import ConfigType
 
 from .catalog import CLASS_EPCS, FAST_POLL_EPCS, VENDOR_EPCS, monitored_epcs_for
 from .const import (
@@ -26,6 +27,7 @@ from .runtime import (
     RuntimeHealth,
     RuntimeIssueMonitor,
 )
+from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +50,12 @@ PLATFORMS: Final = [
     Platform.TIME,
     Platform.WATER_HEATER,
 ]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register actions independently of config entry state."""
+    async_setup_services(hass)
+    return True
 
 
 async def async_migrate_entry(

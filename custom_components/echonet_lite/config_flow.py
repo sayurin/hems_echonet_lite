@@ -2,14 +2,15 @@
 
 from collections.abc import Mapping
 import logging
-from typing import Any, override
+from typing import TYPE_CHECKING, Any, override
 
-from probatio import Optional, Schema
+from probatio import Optional, Required, Schema
 from pyhems import check_interface
 
 from homeassistant import config_entries
 from homeassistant.components import network
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
@@ -17,7 +18,10 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from .const import CONF_INTERFACE, DEFAULT_INTERFACE, DOMAIN
+from .const import CONF_INTERFACE, CONF_RAW_WRITE_ALLOWLIST, DEFAULT_INTERFACE, DOMAIN
+
+if TYPE_CHECKING:
+    from .runtime import EchonetLiteConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -30,6 +34,15 @@ class EchonetLiteConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     MINOR_VERSION = 1
+
+    @staticmethod
+    @callback
+    @override
+    def async_get_options_flow(
+        config_entry: EchonetLiteConfigEntry,
+    ) -> config_entries.OptionsFlow:
+        """Manage raw property write permissions."""
+        return EchonetLiteOptionsFlow()
 
     @override
     async def async_step_user(
@@ -115,6 +128,57 @@ class EchonetLiteConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         except OSError:
             return "cannot_connect"
         return None
+
+
+class EchonetLiteOptionsFlow(config_entries.OptionsFlow):
+    """Select the device and EPC pairs allowed for raw writes."""
+
+    async def async_step_init(
+        self, user_input: Mapping[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Edit the allowlist without reloading the runtime."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self.config_entry.options,
+                    CONF_RAW_WRITE_ALLOWLIST: user_input[CONF_RAW_WRITE_ALLOWLIST],
+                },
+            )
+
+        selected = self.config_entry.options.get(CONF_RAW_WRITE_ALLOWLIST, [])
+        labels = {item: item for item in selected}
+        if self.config_entry.state is config_entries.ConfigEntryState.LOADED:
+            nodes = self.config_entry.runtime_data.coordinator.data
+            registry = dr.async_get(self.hass)
+            for device in dr.async_entries_for_config_entry(
+                registry, self.config_entry.entry_id
+            ):
+                for domain, identifier in device.identifiers:
+                    if domain != DOMAIN or (node := nodes.get(identifier)) is None:
+                        continue
+                    for epc in node.set_epcs:
+                        key = f"{device.id}:{epc:02X}"
+                        labels[key] = (
+                            f"{device.name_by_user or device.name or device.id}"
+                            f" - 0x{epc:02X}"
+                        )
+
+        schema = Schema(
+            {
+                Required(CONF_RAW_WRITE_ALLOWLIST, default=selected): SelectSelector(
+                    SelectSelectorConfig(
+                        options=[
+                            SelectOptionDict(value=key, label=label)
+                            for key, label in sorted(labels.items(), key=lambda x: x[1])
+                        ],
+                        multiple=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                )
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)
 
 
 async def _async_get_interface_options(hass: HomeAssistant) -> list[SelectOptionDict]:

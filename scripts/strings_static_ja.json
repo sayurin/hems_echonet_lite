@@ -159,6 +159,33 @@
     }
   },
   "exceptions": {
+    "invalid_raw_edt": {
+      "message": "1～255バイトの値を、16進数2桁ずつ空白で区切って入力してください。"
+    },
+    "raw_device_unavailable": {
+      "message": "選択したECHONET Liteデバイスは現在利用できません。"
+    },
+    "raw_epc_not_readable": {
+      "message": "選択したデバイスは、このEPCを読み取り可能として公開していません。"
+    },
+    "raw_get_missing": {
+      "message": "GET応答に、要求したEPCの値が1つだけ含まれていません。"
+    },
+    "raw_get_rejected": {
+      "message": "デバイスがGET要求を拒否しました。"
+    },
+    "raw_get_unanswered": {
+      "message": "GET要求を送信できなかったか、応答がありませんでした。"
+    },
+    "raw_set_rejected": {
+      "message": "デバイスがSET要求を拒否しました。"
+    },
+    "raw_set_unanswered": {
+      "message": "SET要求への応答がありませんでした。値が適用されている可能性があります。"
+    },
+    "raw_write_not_allowed": {
+      "message": "このデバイスとEPCへの生の書き込みは、インテグレーションのオプションで許可されていません。"
+    },
     "invalid_property_value": {
       "message": "デバイスで表現できない値です: {error}"
     },
@@ -182,6 +209,54 @@
     },
     "unsupported_value": {
       "message": "サポートされていない値: {value}"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "プロパティの生データ書き込み許可",
+        "description": "内容を理解しているデバイスとEPCの組み合わせだけを許可してください。不正な値は機器の動作を変える可能性があります。値とその影響の確認は利用者の責任です。",
+        "data": {
+          "raw_write_allowlist": "書き込みを許可するデバイスとEPC"
+        },
+        "data_description": {
+          "raw_write_allowlist": "生データの書き込みアクションで使用を許可するデバイスとプロパティコードを選択してください。"
+        }
+      }
+    }
+  },
+  "services": {
+    "get_property": {
+      "name": "プロパティの生データを読み取る",
+      "description": "デバイスのEPCを1つ読み取り、EDTの生データを返します。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "読み取り対象のECHONET Liteデバイス。"
+        },
+        "epc": {
+          "name": "EPC",
+          "description": "128～255の数値で指定するプロパティコード（例: 244は0xF4）。"
+        }
+      }
+    },
+    "set_property": {
+      "name": "プロパティに生データを書き込む",
+      "description": "明示的に許可されたデバイスとEPCにEDTの生データを書き込みます。使用前にバイト列とその影響を確認してください。",
+      "fields": {
+        "device_id": {
+          "name": "デバイス",
+          "description": "書き込み対象のECHONET Liteデバイス。"
+        },
+        "epc": {
+          "name": "EPC",
+          "description": "128～255の数値で指定するプロパティコード（例: 244は0xF4）。"
+        },
+        "edt": {
+          "name": "EDT",
+          "description": "16進数のバイトを空白で区切った値全体。"
+        }
+      }
     }
   },
   "issues": {
