@@ -12,11 +12,11 @@ workflows:
         - 'home-assistant/actions@master'
     '.github/workflows/validate.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-go@v7.1.0'
         - 'actions/setup-python@v7.1.0'
         - 'astral-sh/setup-uv@v10.4.2'
         - 'hacs/action@main'
         - 'home-assistant/actions@master'
+        - 'sayurin/integration-ci@main'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -28,7 +28,7 @@ dependencies:
         commit: 'sha1-f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
         owner_id: 44036562
         repo_id: 642580244
-    'actions/setup-go@v7.1.0':
+    'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5':
         ref: 'v7.1.0'
         commit: 'sha1-d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         owner_id: 44036562
@@ -58,3 +58,10 @@ dependencies:
         commit: 'sha1-07f46fd2e19967768b5fd3000f91f857452b767c'
         owner_id: 13844975
         repo_id: 173703505
+    'sayurin/integration-ci@main':
+        ref: 'main'
+        commit: 'sha1-10c17df1c3af9b2a0295a2b6785e109d7f4f39d2'
+        owner_id: 3615855
+        repo_id: 1510037090
+        uses:
+            - 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
