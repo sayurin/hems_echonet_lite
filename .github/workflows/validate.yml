@@ -29,10 +29,6 @@ jobs:
         run: uv sync --locked --extra dev
       - name: Install actions-lock extension
         run: gh extension install github/gh-actions-lock --pin v0.4.1
-      - name: Verify workflow dependencies
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh actions-lock --verify
       - name: Validate commit messages and PR title
         if: github.event_name == 'pull_request'
         env:
@@ -44,17 +40,27 @@ jobs:
         run: uv run --locked --extra dev prek run --all-files
       - name: Run offline tests
         run: uv run --locked --extra dev pytest
-      - name: Audit dependencies
-        run: uv audit --locked
-      - uses: actions/setup-go@v7.1.0
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
         with:
-          go-version: 1.25.0
-          cache: false
-      - name: Install actionlint
-        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
-      - name: Lint workflows
-        run: |
-          "$(go env GOPATH)/bin/actionlint"
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: 0.13.1
+      - uses: sayurin/integration-ci/audit@main
+
+  workflow-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sayurin/integration-ci/workflow-check@main
 
   validate-hacs:
     runs-on: ubuntu-latest
