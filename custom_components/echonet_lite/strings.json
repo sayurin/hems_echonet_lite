@@ -4779,9 +4779,6 @@
     "raw_set_unanswered": {
       "message": "No SET response was received. The device may still have applied the value."
     },
-    "raw_write_not_allowed": {
-      "message": "Raw writes are not enabled for this device and EPC in the integration options."
-    },
     "runtime_start_failed": {
       "message": "Failed to start runtime client: {error}"
     },
@@ -4808,20 +4805,6 @@
       "title": "ECHONET Lite devices not responding"
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "data": {
-          "raw_write_allowlist": "Allowed device and EPC pairs"
-        },
-        "data_description": {
-          "raw_write_allowlist": "Select each device and property code that may be written using the raw action."
-        },
-        "description": "Allow raw writes only for device and EPC pairs you understand. Incorrect values can change device operation. You are responsible for verifying the value and its effect.",
-        "title": "Raw property write permissions"
-      }
-    }
-  },
   "services": {
     "get_property": {
       "description": "Read one EPC from a device and return its raw EDT.",
@@ -4838,7 +4821,7 @@
       "name": "Read raw property"
     },
     "set_property": {
-      "description": "Write raw EDT bytes to an explicitly allowed device and EPC. Verify the bytes and their effects before use.",
+      "description": "Write raw EDT bytes to a device and EPC. Verify the bytes and their effects before use.",
       "fields": {
         "device_id": {
           "description": "ECHONET Lite device to write.",

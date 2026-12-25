@@ -16,7 +16,7 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, service
 
-from .const import CONF_RAW_WRITE_ALLOWLIST, DOMAIN
+from .const import DOMAIN
 from .runtime import EchonetLiteConfigEntry
 
 _EPC = "epc"
@@ -91,12 +91,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def set_property(call: ServiceCall) -> None:
         entry, node, epc = resolve(call)
-        if f"{call.data[ATTR_DEVICE_ID]}:{epc:02X}" not in entry.options.get(
-            CONF_RAW_WRITE_ALLOWLIST, []
-        ):
-            raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="raw_write_not_allowed"
-            )
         if epc not in node.set_epcs:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
@@ -121,16 +115,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 translation_domain=DOMAIN, translation_key="raw_set_unanswered"
             )
 
-    service.async_register_admin_service(
-        hass,
+    hass.services.async_register(
         DOMAIN,
         "get_property",
         get_property,
         schema=probatio.Schema(_COMMON_FIELDS),
         supports_response=SupportsResponse.ONLY,
     )
-    service.async_register_admin_service(
-        hass,
+    hass.services.async_register(
         DOMAIN,
         "set_property",
         set_property,

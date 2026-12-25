@@ -97,19 +97,19 @@ Once configured, the integration discovers devices on your network automatically
 
 ## Raw property actions
 
-The administrator-only `echonet_lite.get_property` action reads one EPC directly
-from a device and returns the raw EDT as a list of byte values in `edt`, for
-example `[0, 2, 255]`. Enter the EPC as a number from 128 to 255; for example,
-244 is `0xF4`.
+The `echonet_lite.get_property` action reads one EPC directly from a device and
+returns the raw EDT as a list of byte values in `edt`, for example `[0, 2, 255]`.
+Enter the EPC as a number from 128 to 255; for example, 244 is `0xF4`.
 The action only reads properties advertised as readable and does not fall back
 to cached values.
 
 `echonet_lite.set_property` writes a complete EDT supplied by the user as a list
-of 1 to 255 integers, each from 0 to 255. Raw
-writes are disabled by default. In the integration's options, explicitly allow
-the desired device and EPC pair first. The device must also advertise the EPC as
+of 1 to 255 integers, each from 0 to 255. The device must advertise the EPC as
 writable. The integration does not interpret, modify, or merge the bytes. Verify
 the value and its effect for your device before using this action.
+
+Neither action is restricted to administrators. Users able to call services,
+including read-only users, can invoke them without an allowlist.
 
 Reads and writes are separate requests: another controller may change the
 property between them. A SET acknowledgment does not guarantee the intended

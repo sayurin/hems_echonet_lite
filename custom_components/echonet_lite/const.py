@@ -33,7 +33,6 @@ from homeassistant.const import (
 
 DOMAIN = "echonet_lite"
 CONF_INTERFACE = "interface"
-CONF_RAW_WRITE_ALLOWLIST = "raw_write_allowlist"
 DEFAULT_INTERFACE = "0.0.0.0"
 DEFAULT_POLL_INTERVAL = 60
 # Fixed cadence for the high-frequency polling tier (instantaneous values
