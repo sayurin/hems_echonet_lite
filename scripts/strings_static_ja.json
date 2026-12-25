@@ -160,7 +160,7 @@
   },
   "exceptions": {
     "invalid_raw_edt": {
-      "message": "1～255バイトの値を、16進数2桁ずつ空白で区切って入力してください。"
+      "message": "0～255の整数を要素とする、1～255バイトの配列を入力してください。"
     },
     "raw_device_unavailable": {
       "message": "選択したECHONET Liteデバイスは現在利用できません。"
@@ -254,7 +254,7 @@
         },
         "edt": {
           "name": "EDT",
-          "description": "16進数のバイトを空白で区切った値全体。"
+          "description": "0～255のバイト値の配列で表した値全体。"
         }
       }
     }

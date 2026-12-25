@@ -32,6 +32,6 @@ set_property:
           mode: box
     edt:
       required: true
-      example: "00 02 01"
+      example: "[0, 2, 1]"
       selector:
-        text:
+        object:

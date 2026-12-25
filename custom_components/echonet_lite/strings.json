@@ -4756,7 +4756,7 @@
       "message": "The value cannot be represented by the device: {error}"
     },
     "invalid_raw_edt": {
-      "message": "Enter 1 to 255 bytes as pairs of hexadecimal digits separated by spaces."
+      "message": "Enter a list of 1 to 255 bytes, each an integer from 0 to 255."
     },
     "raw_device_unavailable": {
       "message": "The selected ECHONET Lite device is not currently available."
@@ -4845,7 +4845,7 @@
           "name": "Device"
         },
         "edt": {
-          "description": "Complete value as space-separated hexadecimal bytes.",
+          "description": "Complete value as a list of byte values from 0 to 255.",
           "name": "EDT"
         },
         "epc": {
