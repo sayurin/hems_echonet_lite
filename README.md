@@ -95,6 +95,49 @@ If you closed the setup flow, go to **Settings → Devices & Services → Add In
 
 Once configured, the integration discovers devices on your network automatically. Only one instance can be configured per Home Assistant installation. You can change the network interface later using **Reconfigure** on the integration.
 
+## Raw property actions
+
+The `echonet_lite.get_property` action reads one EPC directly from a device and
+returns the raw EDT as a list of byte values in `edt`, for example `[0, 2, 255]`.
+Enter the EPC as a number from 128 to 255; for example, 244 is `0xF4`.
+The action only reads properties advertised as readable and does not fall back
+to cached values.
+
+`echonet_lite.set_property` writes a complete EDT supplied by the user as a list
+of 1 to 255 integers, each from 0 to 255. The device must advertise the EPC as
+writable. The integration does not interpret, modify, or merge the bytes. Verify
+the value and its effect for your device before using this action.
+
+Neither action is restricted to administrators. Users able to call services,
+including read-only users, can invoke them without an allowlist.
+
+Reads and writes are separate requests: another controller may change the
+property between them. A SET acknowledgment does not guarantee the intended
+behavior, and an unanswered SET may still have been applied. Neither action
+automatically retries.
+
+For example, read EPC `0xF4` and save the result in an automation or script:
+
+```yaml
+- action: echonet_lite.get_property
+  data:
+    device_id: "<device ID>"
+    epc: 244
+  response_variable: property
+```
+
+The response's `property.edt` can be inspected in later steps. Do not write a
+modified value unless you understand the device-specific property format.
+To write, supply your verified complete EDT:
+
+```yaml
+- action: echonet_lite.set_property
+  data:
+    device_id: "<device ID>"
+    epc: 244
+    edt: [0, 2, 255] # Example only; use a verified value for your device.
+```
+
 ## Limitations
 
 - IPv4 networks only.

@@ -100,5 +100,13 @@
         }
       }
     }
+  },
+  "services": {
+    "get_property": {
+      "service": "mdi:download"
+    },
+    "set_property": {
+      "service": "mdi:upload"
+    }
   }
 }

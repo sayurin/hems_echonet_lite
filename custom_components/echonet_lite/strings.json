@@ -4755,6 +4755,30 @@
     "invalid_property_value": {
       "message": "The value cannot be represented by the device: {error}"
     },
+    "invalid_raw_edt": {
+      "message": "Enter a list of 1 to 255 bytes, each an integer from 0 to 255."
+    },
+    "raw_device_unavailable": {
+      "message": "The selected ECHONET Lite device is not currently available."
+    },
+    "raw_epc_not_readable": {
+      "message": "The selected device does not advertise this EPC as readable."
+    },
+    "raw_get_missing": {
+      "message": "The GET response did not contain exactly one value for the requested EPC."
+    },
+    "raw_get_rejected": {
+      "message": "The device rejected the GET request."
+    },
+    "raw_get_unanswered": {
+      "message": "The GET request was not sent or did not receive a response."
+    },
+    "raw_set_rejected": {
+      "message": "The device rejected the SET request."
+    },
+    "raw_set_unanswered": {
+      "message": "No SET response was received. The device may still have applied the value."
+    },
     "runtime_start_failed": {
       "message": "Failed to start runtime client: {error}"
     },
@@ -4779,6 +4803,40 @@
     "runtime_inactive": {
       "description": "No frames have been received from ECHONET Lite devices for more than {minutes} minutes. This may indicate that devices are offline or there is a network issue. Check that your ECHONET Lite devices are powered on and connected to the network.",
       "title": "ECHONET Lite devices not responding"
+    }
+  },
+  "services": {
+    "get_property": {
+      "description": "Read one EPC from a device and return its raw EDT.",
+      "fields": {
+        "device_id": {
+          "description": "ECHONET Lite device to read.",
+          "name": "Device"
+        },
+        "epc": {
+          "description": "Property code as a number from 128 to 255 (for example, 244 is 0xF4).",
+          "name": "EPC"
+        }
+      },
+      "name": "Read raw property"
+    },
+    "set_property": {
+      "description": "Write raw EDT bytes to a device and EPC. Verify the bytes and their effects before use.",
+      "fields": {
+        "device_id": {
+          "description": "ECHONET Lite device to write.",
+          "name": "Device"
+        },
+        "edt": {
+          "description": "Complete value as a list of byte values from 0 to 255.",
+          "name": "EDT"
+        },
+        "epc": {
+          "description": "Property code as a number from 128 to 255 (for example, 244 is 0xF4).",
+          "name": "EPC"
+        }
+      },
+      "name": "Write raw property"
     }
   }
 }

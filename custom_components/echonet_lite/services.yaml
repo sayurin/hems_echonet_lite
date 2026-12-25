@@ -1,0 +1,37 @@
+get_property:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: echonet_lite
+    epc:
+      required: true
+      example: 244
+      selector:
+        number:
+          min: 128
+          max: 255
+          step: 1
+          mode: box
+set_property:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: echonet_lite
+    epc:
+      required: true
+      example: 244
+      selector:
+        number:
+          min: 128
+          max: 255
+          step: 1
+          mode: box
+    edt:
+      required: true
+      example: "[0, 2, 1]"
+      selector:
+        object:
