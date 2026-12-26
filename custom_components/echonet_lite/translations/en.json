@@ -66,6 +66,7 @@
         "group_information": "Group information",
         "heating": "Heating",
         "hot_water_supply_status": "Hot water supply status",
+        "humidity": "Humidity",
         "incandescent_lamp_color": "Incandescent lamp color",
         "independent_type": "Independent type",
         "instance_unit": "Instance unit",
@@ -176,6 +177,7 @@
         "system_interconnected_type_reverse_power_flow_acceptable": "System-interconnected type (reverse power flow acceptable)",
         "system_interconnected_type_reverse_power_flow_not_acceptable": "System-interconnected type (reverse power flow not acceptable)",
         "tank_capacity": "Tank capacity",
+        "temperature": "Temperature",
         "test": "Test",
         "time_based_reservation_function_is_on": "Time-based reservation function is ON.",
         "time_set_by_off_timer": "Time set by OFF timer",
@@ -1614,6 +1616,32 @@
                     "level_8": "Level 8"
                 }
             },
+            "class_0135_epc_f0_0000fe": {
+                "name": "Operation mode",
+                "state": {
+                    "away_cleaning": "Away cleaning",
+                    "my_style": "My style",
+                    "pollen": "Pollen",
+                    "rapid_humidification": "Rapid humidification",
+                    "standard": "Standard"
+                }
+            },
+            "class_0135_epc_f1_0000fe": {
+                "name": "Humidification setting",
+                "state": {
+                    "high": "High",
+                    "low": "Low",
+                    "off": "Off",
+                    "standard": "Standard (50%)"
+                }
+            },
+            "class_0135_epc_f2_0000fe": {
+                "name": "Air flow direction mode",
+                "state": {
+                    "house_dust": "House dust",
+                    "odor": "Odor"
+                }
+            },
             "class_013a_epc_f0_0000fe": {
                 "name": "Air flow rate setting",
                 "state": {
@@ -2816,6 +2844,12 @@
             },
             "class_0135_epc_f1_000005_1c": {
                 "name": "PM2.5"
+            },
+            "class_0135_epc_f5_0000fe": {
+                "name": "Temperature"
+            },
+            "class_0135_epc_f6_0000fe": {
+                "name": "Humidity"
             },
             "class_0156_epc_ae": {
                 "name": "Current function (automatic operation mode)",
@@ -4187,6 +4221,20 @@
                 "state": {
                     "off": "Optical catalyst OFF",
                     "on": "Optical catalyst ON"
+                }
+            },
+            "class_0135_epc_f3_0000fe": {
+                "name": "nanoe X",
+                "state": {
+                    "off": "Off",
+                    "on": "On"
+                }
+            },
+            "class_0135_epc_f4_0000fe": {
+                "name": "Child lock",
+                "state": {
+                    "off": "Off",
+                    "on": "On"
                 }
             },
             "class_013a_epc_f2_0000fe": {

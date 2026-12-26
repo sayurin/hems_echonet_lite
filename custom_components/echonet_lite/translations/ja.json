@@ -1412,6 +1412,32 @@
           "level_8": "レベル8"
         }
       },
+      "class_0135_epc_f0_0000fe": {
+        "name": "運転モード",
+        "state": {
+          "away_cleaning": "留守そうじ",
+          "my_style": "わたし流",
+          "pollen": "花粉",
+          "rapid_humidification": "お急ぎ加湿",
+          "standard": "標準"
+        }
+      },
+      "class_0135_epc_f1_0000fe": {
+        "name": "加湿設定",
+        "state": {
+          "high": "高め (60%)",
+          "low": "控えめ (40%)",
+          "off": "切",
+          "standard": "標準 (50%)"
+        }
+      },
+      "class_0135_epc_f2_0000fe": {
+        "name": "気流設定",
+        "state": {
+          "house_dust": "ハウスダスト",
+          "odor": "におい"
+        }
+      },
       "class_013a_epc_f0_0000fe": {
         "name": "風量設定",
         "state": {
@@ -2614,6 +2640,12 @@
       },
       "class_0135_epc_f1_000005_1c": {
         "name": "PM2.5"
+      },
+      "class_0135_epc_f5_0000fe": {
+        "name": "温度"
+      },
+      "class_0135_epc_f6_0000fe": {
+        "name": "湿度"
       },
       "class_0156_epc_ae": {
         "name": "自動運転時運転モード状態",
@@ -3985,6 +4017,20 @@
         "state": {
           "off": "光触媒OFF",
           "on": "光触媒ON"
+        }
+      },
+      "class_0135_epc_f3_0000fe": {
+        "name": "ナノイーX",
+        "state": {
+          "off": "切",
+          "on": "入"
+        }
+      },
+      "class_0135_epc_f4_0000fe": {
+        "name": "チャイルドロック",
+        "state": {
+          "off": "切",
+          "on": "入"
         }
       },
       "class_013a_epc_f2_0000fe": {
