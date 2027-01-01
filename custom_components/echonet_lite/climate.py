@@ -1,10 +1,9 @@
 """Climate platform for the HEMS Echonet Lite integration."""
 
-from dataclasses import dataclass
+import asyncio
 import logging
+from dataclasses import dataclass
 from typing import Any, override
-
-from pyhems import DeviceClass, NodeState
 
 from homeassistant.components.climate import (
     SWING_BOTH,
@@ -20,8 +19,9 @@ from homeassistant.components.climate import (
 )
 from homeassistant.const import Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from pyhems import ESV, DeviceClass, NodeState, Property
 
 from .const import (
     DEDICATED_PLATFORM_REQUIRED_EPCS,
@@ -118,6 +118,45 @@ _PYHEMS_TO_HA_SWING: dict[str, str] = {
     "horizontal": SWING_HORIZONTAL,
     "vertical_and_horizontal": SWING_BOTH,
 }
+
+
+# Standard ECHONET Lite EPCs for independent axis controls. A1 and A3
+# encode a pair of axes, not separate independent registers.
+_AUTO_MODE_EPC = 0xA1
+_VERTICAL_POSITION_EPC = 0xA4
+_HORIZONTAL_POSITION_EPC = 0xA5
+_AXIS_EPCS = frozenset(
+    {
+        _AUTO_MODE_EPC,
+        EPC_SWING_AIR_FLOW,
+        _VERTICAL_POSITION_EPC,
+        _HORIZONTAL_POSITION_EPC,
+    }
+)
+_AUTO_BITS = {b"\x42": 0, b"\x43": 1, b"\x44": 2, b"\x41": 3}
+_SWING_BITS = {b"\x31": 0, b"\x41": 1, b"\x42": 2, b"\x43": 3}
+_AUTO_RAW = {v: k for k, v in _AUTO_BITS.items()}
+_SWING_RAW = {v: k for k, v in _SWING_BITS.items()}
+
+
+def _axis_mode(
+    auto_bits: int, swing_bits: int, axis: int, position: str | None
+) -> str | None:
+    if swing_bits & axis:
+        return "swing"
+    if auto_bits & axis:
+        return "auto"
+    return position
+
+
+def _axis_update(
+    auto_bits: int, swing_bits: int, axis: int, mode: str
+) -> tuple[int, int]:
+    """Change one axis without touching the other axis' flags."""
+    return (
+        (auto_bits & ~axis) | (axis if mode == "auto" else 0),
+        (swing_bits & ~axis) | (axis if mode == "swing" else 0),
+    )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -238,6 +277,31 @@ class EchonetLiteClimate(EchonetLiteEntity, ClimateEntity):
         if EPC_SWING_AIR_FLOW in node.set_epcs:
             features |= ClimateEntityFeature.SWING_MODE
             swing_modes = list(_HA_TO_PYHEMS_SWING)
+        # Only offer split axes if all four standard properties are readable and writable.
+        self._split_axes = _AXIS_EPCS <= node.set_epcs and _AXIS_EPCS <= node.get_epcs
+        self._axis_lock = asyncio.Lock()
+        if self._split_axes:
+            self._vertical_position = EnumProp.from_registry(
+                node.eoj.class_code, _VERTICAL_POSITION_EPC
+            )
+            self._horizontal_position = EnumProp.from_registry(
+                node.eoj.class_code, _HORIZONTAL_POSITION_EPC
+            )
+            self._subscribed_epcs |= _AXIS_EPCS
+            features |= (
+                ClimateEntityFeature.SWING_MODE
+                | ClimateEntityFeature.SWING_HORIZONTAL_MODE
+            )
+            swing_modes = ["auto", *self._vertical_position.options, "swing"]
+            self._attr_swing_horizontal_modes = [
+                "auto",
+                *(
+                    mode
+                    for mode in ("l", "lc", "c", "rc", "r", "l_r")
+                    if mode in self._horizontal_position.options
+                ),
+                "swing",
+            ]
         if EPC_OPERATION_STATUS in node.set_epcs:
             features |= ClimateEntityFeature.TURN_ON
             features |= ClimateEntityFeature.TURN_OFF
@@ -288,8 +352,124 @@ class EchonetLiteClimate(EchonetLiteEntity, ClimateEntity):
     @override
     def swing_mode(self) -> str | None:
         """Return the current swing mode based on vertical/horizontal settings."""
+        if self._split_axes:
+            return self._get_axis_mode(1)
         key = self.entity_description.swing_mode_prop.get(self._node)
         return _PYHEMS_TO_HA_SWING.get(key) if key is not None else None
+
+    def _axis_bits(self) -> tuple[int, int] | None:
+        auto = _AUTO_BITS.get(self._node.properties.get(_AUTO_MODE_EPC))
+        swing = _SWING_BITS.get(self._node.properties.get(EPC_SWING_AIR_FLOW))
+        return (auto, swing) if auto is not None and swing is not None else None
+
+    def _get_axis_mode(self, axis: int) -> str | None:
+        bits = self._axis_bits()
+        if bits is None:
+            return None
+        prop = self._vertical_position if axis == 1 else self._horizontal_position
+        return _axis_mode(*bits, axis, prop.get(self._node))
+
+    @property
+    @override
+    def swing_horizontal_mode(self) -> str | None:
+        """Return the standard horizontal mode, if independently exposed."""
+        return self._get_axis_mode(2) if self._split_axes else None
+
+    @property
+    @override
+    def swing_horizontal_modes(self) -> list[str] | None:
+        """Expose common positions, plus an active advanced setting if needed."""
+        if not self._split_axes:
+            return None
+        modes = list(self._attr_swing_horizontal_modes)
+        current = self.swing_horizontal_mode
+        if current is not None and current not in modes:
+            modes.insert(-1, current)
+        return modes
+
+    async def _read_axis_flags(self) -> dict[int, bytes]:
+        """Get a fresh snapshot; accepted SET values are only cached requests."""
+        response = await self.coordinator.device_manager.poll_device(
+            self._node.device_key, sorted(_AXIS_EPCS), request_timeout=3.0
+        )
+        if response is None or response.esv != ESV.GET_RES:
+            raise HomeAssistantError("Could not read the current airflow settings")
+        values = {prop.epc: prop.edt for prop in response.properties}
+        if (
+            _AUTO_BITS.get(values.get(_AUTO_MODE_EPC)) is None
+            or _SWING_BITS.get(values.get(EPC_SWING_AIR_FLOW)) is None
+            or not _AXIS_EPCS <= values.keys()
+        ):
+            raise HomeAssistantError("Device did not return all airflow settings")
+        return values
+
+    async def _set_axis_mode(self, axis: int, mode: str) -> None:
+        prop = self._vertical_position if axis == 1 else self._horizontal_position
+        opposite_prop = (
+            self._horizontal_position if axis == 1 else self._vertical_position
+        )
+        if mode not in ("auto", "swing") and mode not in prop.options:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unsupported_value",
+                translation_placeholders={"value": mode},
+            )
+        async with self._axis_lock:
+            before = await self._read_axis_flags()
+            auto = _AUTO_BITS[before[_AUTO_MODE_EPC]]
+            swing = _SWING_BITS[before[EPC_SWING_AIR_FLOW]]
+            next_auto, next_swing = _axis_update(auto, swing, axis, mode)
+            desired = {
+                _AUTO_MODE_EPC: _AUTO_RAW[next_auto],
+                EPC_SWING_AIR_FLOW: _SWING_RAW[next_swing],
+            }
+            if mode not in ("auto", "swing"):
+                desired[prop.epc] = prop.make_property(mode).edt
+            opposite = 3 ^ axis
+            if not ((auto | swing) & opposite):
+                if opposite_prop.codec.decode(before[opposite_prop.epc]) is None:
+                    raise HomeAssistantError(
+                        "Could not determine the opposite airflow position"
+                    )
+                desired[opposite_prop.epc] = before[opposite_prop.epc]
+            # Write only changed settings. Read back both axes after SET, as
+            # some devices reset automatic control while changing swing.
+            changes = [
+                Property(epc=epc, edt=edt)
+                for epc, edt in desired.items()
+                if before[epc] != edt
+            ]
+            if not changes:
+                return
+            await self._send_properties(changes)
+            actual = await self._read_axis_flags()
+            # One bounded reconciliation, not a retry loop. Reapply only
+            # unexpected changes, with fixed positions before movement flags.
+            repair = [
+                Property(epc=epc, edt=desired[epc])
+                for epc in (
+                    prop.epc,
+                    opposite_prop.epc,
+                    EPC_SWING_AIR_FLOW,
+                    _AUTO_MODE_EPC,
+                )
+                if epc in desired and actual[epc] != desired[epc]
+            ]
+            if repair:
+                await self._send_properties(repair)
+                actual = await self._read_axis_flags()
+            if any(actual[epc] != edt for epc, edt in desired.items()):
+                raise HomeAssistantError(
+                    "The device did not retain the requested airflow settings"
+                )
+
+    @override
+    async def async_set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
+        if not self._split_axes:
+            raise ServiceValidationError(
+                "Independent horizontal airflow is not supported"
+            )
+        await self._set_axis_mode(2, swing_horizontal_mode)
 
     @property
     @override
@@ -373,6 +553,9 @@ class EchonetLiteClimate(EchonetLiteEntity, ClimateEntity):
     @override
     async def async_set_swing_mode(self, swing_mode: str) -> None:
         """Set the swing mode."""
+        if self._split_axes:
+            await self._set_axis_mode(1, swing_mode)
+            return
         pyhems_key = _HA_TO_PYHEMS_SWING.get(swing_mode)
         if pyhems_key is None:
             raise ServiceValidationError(
