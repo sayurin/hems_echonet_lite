@@ -13,7 +13,7 @@ This Home Assistant integration lets you control and monitor ECHONET Lite device
 
 ## Before Installing
 
-- Requires Home Assistant **2026.12.2 or later**.
+- Requires Home Assistant **2027.1.0 or later**.
 - Your device must support ECHONET Lite and be reachable from Home Assistant on your local network.
 - IPv4 UDP multicast traffic (`224.0.23.0:3610`) must be allowed on your network. Guest Wi-Fi, VLAN, or router settings that isolate devices may prevent discovery.
 - If Home Assistant runs in a container or virtual machine, its network must allow multicast traffic.

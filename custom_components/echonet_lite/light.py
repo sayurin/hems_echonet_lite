@@ -6,13 +6,11 @@ from typing import Any, Final, override
 from pyhems import DeviceClass, NodeState
 
 from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_EFFECT,
     ColorMode,
     LightEntity,
     LightEntityDescription,
     LightEntityFeature,
+    LightServiceArgument,
 )
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -67,9 +65,8 @@ def _brightness_ha_to_pct(value: int) -> int:
 def _closest_kelvin_key(kelvin: int) -> str:
     """Snap an arbitrary kelvin value to the closest supported preset key.
 
-    Home Assistant always sends a continuous value via
-    ``ATTR_COLOR_TEMP_KELVIN``; the device only exposes four presets so we
-    snap by absolute distance.
+    Home Assistant sends a continuous value, but the device only exposes four
+    presets, so we snap by absolute distance.
     """
     return _KELVIN_TO_COLOR_KEY[
         min(_KELVIN_TO_COLOR_KEY, key=lambda k: abs(k - kelvin))
@@ -228,7 +225,7 @@ class EchonetLiteLight(EchonetLiteEntity, LightEntity):
         properties = [self.entity_description.op_status.make_property(True)]
         if (
             self._supports_brightness
-            and (brightness := kwargs.get(ATTR_BRIGHTNESS)) is not None
+            and (brightness := kwargs.get(LightServiceArgument.BRIGHTNESS)) is not None
         ):
             pct = _brightness_ha_to_pct(int(brightness))
             properties.append(
@@ -236,7 +233,8 @@ class EchonetLiteLight(EchonetLiteEntity, LightEntity):
             )
         if (
             self._supports_color_temp
-            and (kelvin := kwargs.get(ATTR_COLOR_TEMP_KELVIN)) is not None
+            and (kelvin := kwargs.get(LightServiceArgument.COLOR_TEMP_KELVIN))
+            is not None
         ):
             properties.append(
                 self.entity_description.color_prop.make_property(  # type: ignore[union-attr]
@@ -245,7 +243,7 @@ class EchonetLiteLight(EchonetLiteEntity, LightEntity):
             )
         if (
             self._supports_effect
-            and (effect := kwargs.get(ATTR_EFFECT)) is not None
+            and (effect := kwargs.get(LightServiceArgument.EFFECT)) is not None
             and effect in self.entity_description.mode_prop.options  # type: ignore[union-attr]
         ):
             properties.append(

@@ -6,12 +6,11 @@ from typing import Any, override
 from pyhems import REGISTRY, DeviceClass, NodeState
 
 from homeassistant.components.cover import (
-    ATTR_POSITION,
-    ATTR_TILT_POSITION,
     CoverDeviceClass,
     CoverEntity,
     CoverEntityDescription,
     CoverEntityFeature,
+    CoverServiceArgument,
 )
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
@@ -239,7 +238,7 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
     @override
     async def async_set_cover_position(self, **kwargs: Any) -> None:
         """Close fully or send the target and selective opening together."""
-        position = max(0, min(100, int(kwargs[ATTR_POSITION])))
+        position = max(0, min(100, int(kwargs[CoverServiceArgument.POSITION])))
         if position == 0:
             await self.async_close_cover()
             return
@@ -282,5 +281,5 @@ class EchonetLiteCover(EchonetLiteEntity, CoverEntity):
     @override
     async def async_set_cover_tilt_position(self, **kwargs: Any) -> None:
         """Set the slat angle (EPC 0xE2 0-180 deg) from HA tilt 0-100."""
-        deg = _tilt_ha_to_deg(int(kwargs[ATTR_TILT_POSITION]))
+        deg = _tilt_ha_to_deg(int(kwargs[CoverServiceArgument.TILT_POSITION]))
         await self._send_prop(self._angle_prop(), float(deg))
