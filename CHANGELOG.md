@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.2](https://github.com/sayurin/hems_echonet_lite/compare/v0.11.1...v0.11.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* migrate platform service arguments to enums ([#196](https://github.com/sayurin/hems_echonet_lite/issues/196)) ([2d78ee3](https://github.com/sayurin/hems_echonet_lite/commit/2d78ee388af937b2d305266fdb07751e0d5eda8e))
+
 ## [0.11.1](https://github.com/sayurin/hems_echonet_lite/compare/v0.11.0...v0.11.1) (2026-12-26)
 
 
