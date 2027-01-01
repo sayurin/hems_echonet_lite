@@ -4,9 +4,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from homeassistant.components.cover import (
-    ATTR_POSITION,
     CoverDeviceClass,
     CoverEntityFeature,
+    CoverServiceArgument,
 )
 from homeassistant.exceptions import HomeAssistantError
 from pyhems import EOJ, ESV, DeviceClass, NodeState, SetRequestResult
@@ -91,7 +91,7 @@ async def test_position_commands(monkeypatch: pytest.MonkeyPatch) -> None:
     cover = make_cover(DeviceClass.ELECTRIC_GATE)
     send = AsyncMock()
     monkeypatch.setattr(cover, "_send_properties", send)
-    await cover.async_set_cover_position(**{ATTR_POSITION: 35})
+    await cover.async_set_cover_position(**{CoverServiceArgument.POSITION: 35})
     send.assert_awaited_once()
     props = send.await_args.args[0]
     assert [(prop.epc, prop.edt) for prop in props] == [
@@ -101,7 +101,7 @@ async def test_position_commands(monkeypatch: pytest.MonkeyPatch) -> None:
     send.reset_mock()
     send_prop = AsyncMock()
     monkeypatch.setattr(cover, "_send_prop", send_prop)
-    await cover.async_set_cover_position(**{ATTR_POSITION: 0})
+    await cover.async_set_cover_position(**{CoverServiceArgument.POSITION: 0})
     send.assert_not_awaited()
     send_prop.assert_awaited_once_with(
         cover.entity_description.open_close_prop, "close"
@@ -124,7 +124,7 @@ async def test_position_reports_partial_rejection(rejected_epc: int) -> None:
         )
     )
     with pytest.raises(HomeAssistantError):
-        await cover.async_set_cover_position(**{ATTR_POSITION: 35})
+        await cover.async_set_cover_position(**{CoverServiceArgument.POSITION: 35})
     send.assert_awaited_once()
 
 

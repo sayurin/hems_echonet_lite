@@ -7,7 +7,6 @@ from typing import Any, override
 from pyhems import DeviceClass, NodeState
 
 from homeassistant.components.climate import (
-    ATTR_TEMPERATURE,
     SWING_BOTH,
     SWING_HORIZONTAL,
     SWING_OFF,
@@ -15,6 +14,7 @@ from homeassistant.components.climate import (
     ClimateEntity,
     ClimateEntityDescription,
     ClimateEntityFeature,
+    ClimateServiceArgument,
     HVACAction,
     HVACMode,
 )
@@ -351,13 +351,12 @@ class EchonetLiteClimate(EchonetLiteEntity, ClimateEntity):
     @override
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the target temperature for the current mode."""
-        if ATTR_TEMPERATURE not in kwargs or kwargs[ATTR_TEMPERATURE] is None:
+        if (temperature := kwargs.get(ClimateServiceArgument.TEMPERATURE)) is None:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="target_temperature_required",
             )
-        temperature = float(kwargs[ATTR_TEMPERATURE])
-        clamped = min(max(temperature, self._attr_min_temp), self._attr_max_temp)
+        clamped = min(max(float(temperature), self._attr_min_temp), self._attr_max_temp)
         await self._send_prop(self.entity_description.target_temp_prop, clamped)
 
     @override

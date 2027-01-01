@@ -10,13 +10,9 @@ from homeassistant.components.water_heater import (
     WaterHeaterEntity,
     WaterHeaterEntityDescription,
     WaterHeaterEntityFeature,
+    WaterHeaterServiceArgument,
 )
-from homeassistant.const import (
-    ATTR_TEMPERATURE,
-    PRECISION_WHOLE,
-    Platform,
-    UnitOfTemperature,
-)
+from homeassistant.const import PRECISION_WHOLE, Platform, UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -208,11 +204,11 @@ class EchonetLiteWaterHeater(EchonetLiteEntity, WaterHeaterEntity):
     @override
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set a new target water temperature."""
-        if ATTR_TEMPERATURE not in kwargs or kwargs[ATTR_TEMPERATURE] is None:
+        if (temperature := kwargs.get(WaterHeaterServiceArgument.TEMPERATURE)) is None:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key="target_temperature_required",
             )
-        temperature = float(kwargs[ATTR_TEMPERATURE])
+        temperature = float(temperature)
         clamped = min(max(temperature, self._attr_min_temp), self._attr_max_temp)
         await self._send_prop(self.entity_description.target_temp_prop, clamped)
