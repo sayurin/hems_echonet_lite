@@ -96,7 +96,16 @@ def test_independent_features_and_readback():
     assert climate.swing_mode == "auto"
     assert climate.swing_horizontal_mode == "swing"
     assert "uppermost" in climate.swing_modes
-    assert "l_lc_c_rc_r" in climate.swing_horizontal_modes
+    assert climate.swing_horizontal_modes == [
+        "auto",
+        "l",
+        "lc",
+        "c",
+        "rc",
+        "r",
+        "l_r",
+        "swing",
+    ]
 
 
 @pytest.mark.parametrize("epc", sorted(AXIS_EPCS))
@@ -171,3 +180,16 @@ async def test_noop_does_not_send(monkeypatch):
     send = mock_send(climate, monkeypatch)
     await climate.async_set_swing_mode("auto")
     send.assert_not_awaited()
+
+
+def test_active_advanced_position_is_not_hidden():
+    climate = make_climate(
+        properties={
+            0xA1: bytes([0x42]),
+            0xA3: bytes([0x31]),
+            0xA4: bytes([0x41]),
+            0xA5: bytes([0x5F]),
+        }
+    )
+    assert climate.swing_horizontal_mode == "lc_c_rc_r"
+    assert climate.swing_horizontal_mode in climate.swing_horizontal_modes

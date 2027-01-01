@@ -1,0 +1,60 @@
+{
+  "entity": {
+    "climate": {
+      "climate": {
+        "state_attributes": {
+          "swing_mode": {
+            "name": "Vertikale Luftführung",
+            "state": {
+              "auto": "Automatisch",
+              "swing": "Schwenken",
+              "uppermost": "Oben",
+              "upper_center": "Mitte oben",
+              "central": "Mitte",
+              "lower_center": "Mitte unten",
+              "lowermost": "Unten"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Horizontale Luftführung",
+            "state": {
+              "auto": "Automatisch",
+              "swing": "Schwenken",
+              "c": "Mitte",
+              "c_r": "Mitte + Rechts",
+              "c_rc": "Mitte + Halbrechts",
+              "c_rc_r": "Mitte + Halbrechts + Rechts",
+              "l": "Links",
+              "l_c": "Links + Mitte",
+              "l_c_r": "Links + Mitte + Rechts",
+              "l_c_rc": "Links + Mitte + Halbrechts",
+              "l_c_rc_r": "Links + Mitte + Halbrechts + Rechts",
+              "l_lc": "Links + Halblinks",
+              "l_lc_c": "Links + Halblinks + Mitte",
+              "l_lc_c_r": "Links + Halblinks + Mitte + Rechts",
+              "l_lc_c_rc": "Links + Halblinks + Mitte + Halbrechts",
+              "l_lc_c_rc_r": "Alle Richtungen",
+              "l_lc_r": "Links + Halblinks + Rechts",
+              "l_lc_rc": "Links + Halblinks + Halbrechts",
+              "l_lc_rc_r": "Links + Halblinks + Halbrechts + Rechts",
+              "l_r": "Links + Rechts",
+              "l_rc": "Links + Halbrechts",
+              "l_rc_r": "Links + Halbrechts + Rechts",
+              "lc": "Halblinks",
+              "lc_c": "Halblinks + Mitte",
+              "lc_c_r": "Halblinks + Mitte + Rechts",
+              "lc_c_rc": "Halblinks + Mitte + Halbrechts",
+              "lc_c_rc_r": "Halblinks + Mitte + Halbrechts + Rechts",
+              "lc_r": "Halblinks + Rechts",
+              "lc_rc": "Halblinks + Halbrechts",
+              "lc_rc_r": "Halblinks + Halbrechts + Rechts",
+              "r": "Rechts",
+              "rc": "Halbrechts",
+              "rc_r": "Halbrechts + Rechts"
+            }
+          }
+        }
+      }
+    }
+  }
+}

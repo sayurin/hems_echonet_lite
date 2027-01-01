@@ -16,6 +16,54 @@
               "level_7": "mdi:fan-speed-3",
               "level_8": "mdi:fan-speed-3"
             }
+          },
+          "swing_mode": {
+            "state": {
+              "auto": "mdi:autorenew",
+              "swing": "mdi:arrow-up-down",
+              "uppermost": "mdi:arrow-up",
+              "upper_center": "mdi:arrow-top-right",
+              "central": "mdi:arrow-right",
+              "lower_center": "mdi:arrow-bottom-right",
+              "lowermost": "mdi:arrow-down"
+            }
+          },
+          "swing_horizontal_mode": {
+            "state": {
+              "auto": "mdi:autorenew",
+              "swing": "mdi:arrow-left-right",
+              "c": "mdi:arrow-down",
+              "c_r": "mdi:arrow-left-right",
+              "c_rc": "mdi:arrow-left-right",
+              "c_rc_r": "mdi:arrow-left-right",
+              "l": "mdi:arrow-left",
+              "l_c": "mdi:arrow-left-right",
+              "l_c_r": "mdi:arrow-left-right",
+              "l_c_rc": "mdi:arrow-left-right",
+              "l_c_rc_r": "mdi:arrow-left-right",
+              "l_lc": "mdi:arrow-left-right",
+              "l_lc_c": "mdi:arrow-left-right",
+              "l_lc_c_r": "mdi:arrow-left-right",
+              "l_lc_c_rc": "mdi:arrow-left-right",
+              "l_lc_c_rc_r": "mdi:arrow-left-right",
+              "l_lc_r": "mdi:arrow-left-right",
+              "l_lc_rc": "mdi:arrow-left-right",
+              "l_lc_rc_r": "mdi:arrow-left-right",
+              "l_r": "mdi:arrow-left-right",
+              "l_rc": "mdi:arrow-left-right",
+              "l_rc_r": "mdi:arrow-left-right",
+              "lc": "mdi:arrow-bottom-left",
+              "lc_c": "mdi:arrow-left-right",
+              "lc_c_r": "mdi:arrow-left-right",
+              "lc_c_rc": "mdi:arrow-left-right",
+              "lc_c_rc_r": "mdi:arrow-left-right",
+              "lc_r": "mdi:arrow-left-right",
+              "lc_rc": "mdi:arrow-left-right",
+              "lc_rc_r": "mdi:arrow-left-right",
+              "r": "mdi:arrow-right",
+              "rc": "mdi:arrow-bottom-right",
+              "rc_r": "mdi:arrow-left-right"
+            }
           }
         }
       }

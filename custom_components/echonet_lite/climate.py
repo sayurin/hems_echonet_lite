@@ -292,12 +292,16 @@ class EchonetLiteClimate(EchonetLiteEntity, ClimateEntity):
                 ClimateEntityFeature.SWING_MODE
                 | ClimateEntityFeature.SWING_HORIZONTAL_MODE
             )
-            swing_modes = list(
-                dict.fromkeys(["auto", "swing", *self._vertical_position.options])
-            )
-            self._attr_swing_horizontal_modes = list(
-                dict.fromkeys(["auto", "swing", *self._horizontal_position.options])
-            )
+            swing_modes = ["auto", *self._vertical_position.options, "swing"]
+            self._attr_swing_horizontal_modes = [
+                "auto",
+                *(
+                    mode
+                    for mode in ("l", "lc", "c", "rc", "r", "l_r")
+                    if mode in self._horizontal_position.options
+                ),
+                "swing",
+            ]
         if EPC_OPERATION_STATUS in node.set_epcs:
             features |= ClimateEntityFeature.TURN_ON
             features |= ClimateEntityFeature.TURN_OFF
@@ -370,6 +374,18 @@ class EchonetLiteClimate(EchonetLiteEntity, ClimateEntity):
     def swing_horizontal_mode(self) -> str | None:
         """Return the standard horizontal mode, if independently exposed."""
         return self._get_axis_mode(2) if self._split_axes else None
+
+    @property
+    @override
+    def swing_horizontal_modes(self) -> list[str] | None:
+        """Expose common positions, plus an active advanced setting if needed."""
+        if not self._split_axes:
+            return None
+        modes = list(self._attr_swing_horizontal_modes)
+        current = self.swing_horizontal_mode
+        if current is not None and current not in modes:
+            modes.insert(-1, current)
+        return modes
 
     async def _read_axis_flags(self) -> dict[int, bytes]:
         """Get a fresh snapshot; accepted SET values are only cached requests."""
