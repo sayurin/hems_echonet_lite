@@ -9,7 +9,7 @@ dev = [
     "mypy",
     "pre-commit-hooks",
     "prek",
-    "pyhems==0.10.0",
+    "pyhems==0.11.1",
     "pytest-cov",
     "pytest-homeassistant>=2026.12.3",
     "PyYAML",

@@ -1262,7 +1262,7 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'" },
     { name = "pre-commit-hooks", marker = "extra == 'dev'" },
     { name = "prek", marker = "extra == 'dev'" },
-    { name = "pyhems", marker = "extra == 'dev'", specifier = "==0.10.0" },
+    { name = "pyhems", marker = "extra == 'dev'", specifier = "==0.11.1" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-homeassistant", marker = "extra == 'dev'", specifier = ">=2026.12.3" },
     { name = "pyyaml", marker = "extra == 'dev'" },
@@ -2201,14 +2201,14 @@ wheels = [
 
 [[package]]
 name = "pyhems"
-version = "0.10.0"
+version = "0.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bidict" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/ac/c64412f833f968d851ada54571aa2dee54ac52702fdc0f00b5b6b748b770/pyhems-0.10.0.tar.gz", hash = "sha256:2f6f7ca0555a54bb7cd04523cc7c647a91f7089c9987d1b9c01ff7cfe7f84791", size = 187386, upload-time = "2026-12-03T12:17:21.501Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/a0/89f4df9b6cc35c46542d3f726c05671599cbd9190aa14aedde5fb69e7bdf/pyhems-0.11.1.tar.gz", hash = "sha256:d78cb66a205f1326666f4a4f88847c723a0b108f6765e8aace661b5765bbdb4d", size = 191160, upload-time = "2026-12-20T21:37:38.66Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e5/47/c35d213328bb435e5ad8442d7a82d80281a23037b6d7bcaebf6e4867eb8d/pyhems-0.10.0-py3-none-any.whl", hash = "sha256:51b36c59869ec92849bb7e7e22a6aa61a45ad999f236c05ff5705d6c89904bdd", size = 134720, upload-time = "2026-12-03T12:17:20.354Z" },
+    { url = "https://files.pythonhosted.org/packages/89/02/a39f424e306ca2c9d4f76eedd9f7f3f775f21ddeeb7971c68c671e76eec9/pyhems-0.11.1-py3-none-any.whl", hash = "sha256:5c4c2655fe9840d791162c525567a820d27edb48f5e70185528a8a9a432f5e45", size = 136285, upload-time = "2026-12-20T21:37:37.307Z" },
 ]
 
 [[package]]
